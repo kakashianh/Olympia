@@ -1,0 +1,98 @@
+import { useState } from 'react'
+import { INITIAL_CANDIDATES, QUESTION, TIMER } from '../data/candidates.js'
+import CandidateTile from './CandidateTile.jsx'
+import MainStage from './MainStage.jsx'
+import QuestionPanel from './QuestionPanel.jsx'
+import McPanel from './McPanel.jsx'
+import ControlPanel from './ControlPanel.jsx'
+import ScoreQuestionBar from './ScoreQuestionBar.jsx'
+import McArrow from './McArrow.jsx'
+
+export default function Board({ role, onLogout }) {
+  const isMc = role === 'mc'
+  const [candidates, setCandidates] = useState(INITIAL_CANDIDATES)
+  const [answeringId, setAnsweringId] = useState(null)
+
+  const answering = candidates.find((item) => item.id === answeringId) || null
+
+  const selectCandidate = (id) => {
+    if (!isMc) return
+    setAnsweringId(id)
+  }
+
+  const addScore = (id) => {
+    if (!isMc) return
+    setCandidates((list) =>
+      list.map((item) => (item.id === id ? { ...item, score: item.score + 5 } : item)),
+    )
+  }
+
+  const reset = () => {
+    if (!isMc) return
+    setCandidates(INITIAL_CANDIDATES)
+    setAnsweringId(null)
+  }
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-mark">OLYMPIA</span>
+          <span className="brand-sub">Đường lên đỉnh Olympia</span>
+        </div>
+        <div className="topbar-right">
+          <span className={`role-chip ${isMc ? 'role-chip-mc' : 'role-chip-player'}`}>
+            {isMc ? 'Chế độ MC' : 'Chế độ thí sinh'}
+          </span>
+          <button type="button" className="logout-btn" onClick={onLogout}>
+            Đổi vai trò
+          </button>
+        </div>
+      </header>
+
+      <div className="board">
+        <section className="col-left">
+          <div className="candidates-row">
+            {candidates.map((candidate, index) => (
+              <CandidateTile
+                key={candidate.id}
+                candidate={candidate}
+                index={index}
+                isActive={candidate.id === answeringId}
+                isMc={isMc}
+                onSelect={selectCandidate}
+              />
+            ))}
+          </div>
+
+          <div className="stage-wrap">
+            <MainStage candidate={answering} />
+            {isMc && <McArrow />}
+          </div>
+
+          <ScoreQuestionBar
+            candidates={candidates}
+            question={QUESTION}
+            timer={TIMER}
+            answering={answering}
+            isMc={isMc}
+            onScoreClick={addScore}
+          />
+        </section>
+
+        <aside className="col-right">
+          {isMc && (
+            <ControlPanel
+              candidates={candidates}
+              answeringId={answeringId}
+              onSelect={selectCandidate}
+              onReset={reset}
+            />
+          )}
+          <QuestionPanel question={QUESTION} />
+          <McPanel />
+        </aside>
+      </div>
+    </div>
+  )
+}
