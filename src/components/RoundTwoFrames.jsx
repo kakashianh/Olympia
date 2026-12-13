@@ -5,7 +5,7 @@ const CLUE_ROWS = [
   { id: 4, count: 7, color: 'blue' },
 ]
 
-export default function RoundTwoFrames({ candidates, question }) {
+export default function RoundTwoFrames({ candidates, question, round = 2, roundTitle = 'Vượt chướng ngại vật' }) {
   return (
     <div className="round-two-score-bar">
       <section className="frame round-two-panel round-two-candidates">
@@ -19,8 +19,8 @@ export default function RoundTwoFrames({ candidates, question }) {
       </section>
 
       <section className="frame round-two-panel round-two-obstacle">
-        <h2>CHƯỚNG NGẠI VẬT CÓ 8 CHỮ CÁI</h2>
-        <div className="obstacle-content">
+        <h2>{round === 2 ? 'CHƯỚNG NGẠI VẬT CÓ 8 CHỮ CÁI' : roundTitle.toUpperCase()}</h2>
+        {round === 2 ? <div className="obstacle-content">
           <div className="obstacle-circles">
             {CLUE_ROWS.map((row) => (
               <div className="obstacle-row" key={row.id}>
@@ -33,11 +33,11 @@ export default function RoundTwoFrames({ candidates, question }) {
           <div className="obstacle-numbers">
             {CLUE_ROWS.map((row) => <b key={row.id}>{row.id}</b>)}
           </div>
-        </div>
+        </div> : <div className="round-placeholder-content"><strong>{roundTitle.toUpperCase()}</strong><span>{round === 3 ? "Các câu hỏi tăng tốc sẽ hiển thị tại đây." : "Phần thi về đích sẽ hiển thị tại đây."}</span></div>}
       </section>
 
       <section className="frame round-two-panel round-two-clue">
-        <h2>CÂU HỎI GỢI Ý</h2>
+        <h2>{round === 2 ? "CÂU HỎI GỢI Ý" : "NỘI DUNG VÒNG THI"}</h2>
         <p>{question}</p>
       </section>
     </div>
