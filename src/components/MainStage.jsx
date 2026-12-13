@@ -1,6 +1,6 @@
 import { AVATAR } from '../data/candidates.js'
 
-export default function MainStage({ candidate }) {
+export default function MainStage({ candidate, isWinner = false }) {
   return (
     <div className="frame main-stage">
       <div className="stage-glow" aria-hidden="true" />
@@ -10,7 +10,7 @@ export default function MainStage({ candidate }) {
       <div className="stage-caption">
         {candidate ? (
           <>
-            <span className="stage-label">Thí sinh đang trả lời</span>
+            <span className="stage-label">{isWinner ? "NHÀ VÔ ĐỊCH" : "Thí sinh đang trả lời"}</span>
             <strong className="stage-name">{candidate.name}</strong>
           </>
         ) : (
