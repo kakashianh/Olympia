@@ -924,6 +924,11 @@
   pointer-events: none;
 }
 
+.round-two-image-cell.is-revealed strong {
+  visibility: hidden;
+  text-shadow: none;
+}
+
 .round-two-image-cell:not(:disabled) {
   cursor: pointer;
 }
