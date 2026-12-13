@@ -1488,6 +1488,7 @@
   background: linear-gradient(145deg, #15539a 0%, #0a3472 58%, #061d49 100%);
   border: 1px solid rgba(206, 232, 255, 0.92);
   clip-path: polygon(22% 0, 88% 0, 100% 50%, 88% 100%, 0 100%);
+  transform: skewX(-18deg);
   filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.4));
 }
 
@@ -1511,7 +1512,7 @@
   bottom: 0;
   height: 2px;
   background: linear-gradient(90deg, transparent, #d9efff 15%, #d9efff 85%, transparent);
-  transform: skewX(-18deg);
+  transform: rotate(-1.5deg);
 }
 
 .finish-score-chevron {
