@@ -33,6 +33,15 @@ export default function Board({ role, onLogout }) {
         setQuestionIndex(nextIndex)
         setAnsweringId(null)
       })
+      .on('broadcast', { event: 'scores_changed' }, ({ payload }) => {
+        if (!Array.isArray(payload?.candidates)) return
+        setCandidates((current) => current.map((candidate) => {
+          const updated = payload.candidates.find((item) => item.id === candidate.id)
+          return updated && Number.isFinite(Number(updated.score))
+            ? { ...candidate, score: Number(updated.score) }
+            : candidate
+        }))
+      })
 
     channelRef.current = channel
     channel.subscribe((status, error) => {
@@ -78,11 +87,31 @@ export default function Board({ role, onLogout }) {
     setAnsweringId(id)
   }
 
+  const publishScores = async (nextCandidates) => {
+    if (!isMc || !channelRef.current) return
+    try {
+      const result = await channelRef.current.send({
+        type: 'broadcast',
+        event: 'scores_changed',
+        payload: { candidates: nextCandidates.map(({ id, score }) => ({ id, score })) },
+      })
+      if (result !== 'ok') {
+        console.error('[Olympia Realtime] Score broadcast failed:', result)
+        setRealtimeStatus('CHANNEL_ERROR')
+      }
+    } catch (error) {
+      console.error('[Olympia Realtime] Score broadcast exception:', error)
+      setRealtimeStatus('CHANNEL_ERROR')
+    }
+  }
+
   const addScore = (id) => {
     if (!isMc) return
-    setCandidates((list) =>
-      list.map((item) => (item.id === id ? { ...item, score: item.score + 5 } : item)),
-    )
+    setCandidates((list) => {
+      const next = list.map((item) => (item.id === id ? { ...item, score: item.score + 5 } : item))
+      publishScores(next)
+      return next
+    })
   }
 
   const goToNextQuestion = () => {
@@ -110,6 +139,7 @@ export default function Board({ role, onLogout }) {
   const reset = () => {
     if (!isMc) return
     setCandidates(INITIAL_CANDIDATES)
+    publishScores(INITIAL_CANDIDATES)
     setAnsweringId(null)
   }
 
