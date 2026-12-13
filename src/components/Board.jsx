@@ -99,7 +99,7 @@ export default function Board({ role, onLogout }) {
               </>
             ) : (
               <>
-                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} />}
+                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} onNextQuestion={goToNextQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} />}
                 <MainStage candidate={answering} />
                 {isMc && <div className="round-next-control"><span>VÒNG {gameRound}: {ROUND_NAMES[gameRound - 1]}</span><McArrow onClick={goToNextRound} nextRound={ROUND_NAMES[gameRound % 4]} /></div>}
               </>
