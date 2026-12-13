@@ -53,6 +53,7 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
             type="button"
             className={`round-three-timer${countdownToken ? ' is-running' : ''}`}
             onClick={onStartCountdown}
+            disabled={!isMc}
             aria-label="Bắt đầu hoặc chạy lại đồng hồ đếm ngược 30 giây"
             title="Nhấn để bắt đầu hoặc đếm lại từ đầu"
           >
@@ -142,6 +143,7 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
           type="button"
           className={`round-two-clue-timer${countdownToken ? " is-running" : ""}`}
           onClick={onStartCountdown}
+          disabled={!isMc}
           aria-label="Bắt đầu lại đồng hồ đếm ngược 30 giây"
           title="Nhấn để đếm lại từ đầu"
         >
