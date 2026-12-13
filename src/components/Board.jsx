@@ -9,8 +9,9 @@ import ControlPanel from './ControlPanel.jsx'
 import ScoreQuestionBar from './ScoreQuestionBar.jsx'
 import RoundTwoFrames from './RoundTwoFrames.jsx'
 import McArrow from './McArrow.jsx'
+import useCameraRoom from '../hooks/useCameraRoom.js'
 
-export default function Board({ role, onLogout }) {
+export default function Board({ role, candidateId, onLogout }) {
   const isMc = role === 'mc'
   const [candidates, setCandidates] = useState(INITIAL_CANDIDATES)
   const [answeringId, setAnsweringId] = useState(null)
@@ -29,6 +30,8 @@ export default function Board({ role, onLogout }) {
   const [realtimeStatus, setRealtimeStatus] = useState('CONNECTING')
   const channelRef = useRef(null)
   const roomCode = new URLSearchParams(window.location.search).get('room') || 'olympia-live'
+  const peerId = isMc ? 'mc' : `candidate-${candidateId}`
+  const { getStream: getCameraStream, status: cameraStatus } = useCameraRoom({ roomId: roomCode, peerId })
 
   useEffect(() => {
     const channel = supabase
@@ -253,6 +256,9 @@ export default function Board({ role, onLogout }) {
           <span className={`realtime-status ${realtimeStatus === 'SUBSCRIBED' ? 'is-connected' : 'is-disconnected'}`} title={`Phòng: ${roomCode}`}>
             {realtimeStatus === 'SUBSCRIBED' ? 'Đã kết nối trực tiếp' : realtimeStatus === 'CHANNEL_ERROR' || realtimeStatus === 'CLOSED' ? 'Lỗi kết nối trực tiếp' : 'Đang kết nối màn hình…'}
           </span>
+          <span className={`camera-status ${cameraStatus === 'connected' ? 'is-connected' : ''}`} title={`Camera: ${cameraStatus}`}>
+            {cameraStatus === 'connected' ? 'Camera LAN sẵn sàng' : cameraStatus === 'permission-denied' ? 'Chưa cấp quyền camera' : cameraStatus === 'room-full' ? 'Phòng đã đủ 5 máy' : cameraStatus === 'camera-error' ? 'Không mở được camera' : cameraStatus === 'offline' ? 'Mất kết nối camera' : 'Đang mở camera…'}
+          </span>
           <button type="button" className="logout-btn" onClick={onLogout}>
             Đổi vai trò
           </button>
@@ -270,6 +276,7 @@ export default function Board({ role, onLogout }) {
                 isActive={candidate.id === answeringId}
                 isMc={isMc}
                 onSelect={selectCandidate}
+                stream={getCameraStream(`candidate-${candidate.id}`)}
               />
             ))}
           </div>
@@ -277,7 +284,7 @@ export default function Board({ role, onLogout }) {
           <div className={`stage-wrap${gameRound > 1 && gameRound < 4 ? ' round-two' : ''}`}>
             {gameRound === 1 || gameRound === 4 ? (
               <>
-                <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} />
+                <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} />
                 {isScoreBarVisible && !(gameRound === 4 && showWinner) && <ScoreQuestionBar
                   key={gameRound}
                   candidates={candidates}
@@ -302,7 +309,7 @@ export default function Board({ role, onLogout }) {
             ) : (
               <>
                 {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} />}
-                <MainStage candidate={answering} />
+                <MainStage candidate={answering} stream={getCameraStream(`candidate-${answering?.id}`)} />
                 {isMc && <div className="round-next-control"><span>VÒNG {gameRound}: {ROUND_NAMES[gameRound - 1]}</span><McArrow onClick={goToNextRound} nextRound={ROUND_NAMES[gameRound % 4]} /></div>}
               </>
             )}
@@ -326,7 +333,7 @@ export default function Board({ role, onLogout }) {
             onNextRound={goToNextRound}
             isRoundTwo={gameRound > 1}
           />
-          <McPanel />
+          <McPanel stream={getCameraStream('mc')} />
         </aside>
       </div>
     </div>
