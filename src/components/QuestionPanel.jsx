@@ -1,3 +1,5 @@
+import McArrow from './McArrow.jsx'
+
 export default function QuestionPanel({ question, isMc, isScoreBarVisible, onToggleScoreBar }) {
   return (
     <div className="frame question-panel">
@@ -26,5 +28,3 @@ export default function QuestionPanel({ question, isMc, isScoreBarVisible, onTog
     </div>
   )
 }
-
-import McArrow from './McArrow.jsx'
