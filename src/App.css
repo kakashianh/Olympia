@@ -1231,6 +1231,17 @@
   border: 1px solid rgba(0, 0, 0, 0.55);
   box-sizing: border-box;
   background: rgba(255, 255, 255, 0.16);
+  padding: 0;
+  cursor: pointer;
+}
+
+.round-two-clue-timer:hover {
+  filter: brightness(1.18);
+}
+
+.round-two-clue-timer:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 .round-two-clue-timer span {
