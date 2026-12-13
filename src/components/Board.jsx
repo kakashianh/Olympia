@@ -96,7 +96,7 @@ export default function Board({ role, onLogout }) {
             {gameRound === 1 || gameRound === 4 ? (
               <>
                 <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} />
-                {isScoreBarVisible && <ScoreQuestionBar
+                {isScoreBarVisible && !(gameRound === 4 && showWinner) && <ScoreQuestionBar
                   key={gameRound}
                   candidates={candidates}
                   question={currentQuestion.text}
@@ -108,7 +108,7 @@ export default function Board({ role, onLogout }) {
                   showCountdown={gameRound === 4}
                   showFinishScores={gameRound === 4}
                 />}
-                {gameRound === 4 && isMc && (
+                {gameRound === 4 && isMc && !showWinner && (
                   <div className="round-next-control">
                     <span>{showWinner ? 'NGƯỜI CHIẾN THẮNG' : 'CÔNG BỐ KẾT QUẢ'}</span>
                     <McArrow onClick={() => setShowWinner(true)} nextRound="Công bố người có điểm cao nhất" />
