@@ -43,6 +43,29 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
     setRevealedCells((revealed) => revealed.includes(number) ? revealed : [...revealed, number])
   }
 
+  if (round === 3) {
+    return (
+      <div className="round-three-score-bar">
+        <section className="frame round-three-question">
+          <h2>{roundTitle.toUpperCase()}</h2>
+          <p>{question}</p>
+          <button
+            type="button"
+            className={`round-three-timer${timerRunning ? ' is-running' : ''}`}
+            onClick={() => {
+              setTimerKey((key) => key + 1)
+              setTimerRunning(true)
+            }}
+            aria-label="Bắt đầu hoặc chạy lại đồng hồ đếm ngược 30 giây"
+            title="Nhấn để bắt đầu hoặc đếm lại từ đầu"
+          >
+            <span key={timerKey} />
+          </button>
+        </section>
+      </div>
+    )
+  }
+
   return (
     <div className="round-two-score-bar">
       <section
