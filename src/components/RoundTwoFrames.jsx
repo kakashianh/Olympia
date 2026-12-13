@@ -52,11 +52,9 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
                 {Array.from({ length: row.count }, (_, index) => (
                   <span className={`obstacle-circle ${row.color}`} key={index} />
                 ))}
+                <b className="obstacle-row-number">{row.id}</b>
               </div>
             ))}
-          </div>
-          <div className="obstacle-numbers">
-            {CLUE_ROWS.map((row) => <b key={row.id}>{row.id}</b>)}
           </div>
         </div> : <div className="round-placeholder-content"><strong>{roundTitle.toUpperCase()}</strong><span>{round === 3 ? "Các câu hỏi tăng tốc sẽ hiển thị tại đây." : "Phần thi về đích sẽ hiển thị tại đây."}</span></div>}
       </section>
