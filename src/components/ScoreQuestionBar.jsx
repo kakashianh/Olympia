@@ -1,7 +1,7 @@
 import { AVATAR } from '../data/candidates.js'
 
 // Frame 8: the blue bar with 4 scores + the question + the answering candidate.
-export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick }) {
+export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion }) {
   return (
     <div className="frame score-bar">
       <span className="score-wing score-wing-left" aria-hidden="true" />
@@ -24,7 +24,21 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
         ))}
       </div>
 
-      <p className="score-question">{question}</p>
+      <p
+        className={`score-question${isMc ? ' is-clickable' : ''}`}
+        onClick={isMc ? onNextQuestion : undefined}
+        onKeyDown={isMc ? (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            onNextQuestion()
+          }
+        } : undefined}
+        role={isMc ? 'button' : undefined}
+        tabIndex={isMc ? 0 : undefined}
+        title={isMc ? 'MC: nhấn để chuyển sang câu hỏi tiếp theo' : undefined}
+      >
+        {question}
+      </p>
 
       <div className="score-answer">
         {answering ? (
