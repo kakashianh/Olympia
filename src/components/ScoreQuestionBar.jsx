@@ -4,6 +4,8 @@ import { AVATAR } from '../data/candidates.js'
 export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick }) {
   return (
     <div className="frame score-bar">
+      <span className="score-wing score-wing-left" aria-hidden="true" />
+      <span className="score-wing score-wing-right" aria-hidden="true" />
       <div className="score-row">
         {candidates.map((candidate, index) => (
           <button
