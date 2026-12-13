@@ -257,7 +257,7 @@ export default function Board({ role, candidateId, onLogout }) {
             {realtimeStatus === 'SUBSCRIBED' ? 'Đã kết nối trực tiếp' : realtimeStatus === 'CHANNEL_ERROR' || realtimeStatus === 'CLOSED' ? 'Lỗi kết nối trực tiếp' : 'Đang kết nối màn hình…'}
           </span>
           <span className={`camera-status ${cameraStatus === 'connected' ? 'is-connected' : ''}`} title={`Camera: ${cameraStatus}`}>
-            {cameraStatus === 'connected' ? 'Camera LAN sẵn sàng' : cameraStatus === 'permission-denied' ? 'Chưa cấp quyền camera' : cameraStatus === 'room-full' ? 'Phòng đã đủ 5 máy' : cameraStatus === 'camera-error' ? 'Không mở được camera' : cameraStatus === 'offline' ? 'Mất kết nối camera' : 'Đang mở camera…'}
+            {cameraStatus === 'connected' ? 'Camera LAN sẵn sàng' : cameraStatus === 'permission-denied' ? 'Chưa cấp quyền camera' : cameraStatus === 'room-full' ? 'Phòng đã đủ 5 máy' : cameraStatus === 'camera-error' ? 'Không mở được camera' : cameraStatus === 'offline' ? 'Mất kết nối camera' : cameraStatus === 'error' ? 'Lỗi kết nối LAN hoặc trùng vị trí' : cameraStatus === 'signaling' ? 'Đang ghép camera…' : 'Đang mở camera…'}
           </span>
           <button type="button" className="logout-btn" onClick={onLogout}>
             Đổi vai trò
