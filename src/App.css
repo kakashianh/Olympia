@@ -1454,3 +1454,138 @@
 .score-bar-countdown:disabled {
   cursor: default;
 }
+
+
+/* ---------- round 4: integrated finish-round score module ---------- */
+.score-bar.is-finish-score-bar {
+  padding-right: 24%;
+  padding-bottom: 18px;
+}
+
+.score-bar.is-finish-score-bar .score-row {
+  padding-right: 1.5%;
+}
+
+.score-bar.is-finish-score-bar .score-question {
+  max-width: 96%;
+  margin-bottom: 8px;
+}
+
+.finish-score-module {
+  position: absolute;
+  z-index: 2;
+  top: 2px;
+  right: 2.2%;
+  bottom: 2px;
+  width: 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  padding: 7px 8px 10px;
+  box-sizing: border-box;
+  color: #fff;
+  background: linear-gradient(145deg, rgba(17, 67, 127, 0.98), rgba(4, 27, 65, 0.98));
+  border: 1px solid rgba(206, 232, 255, 0.88);
+  clip-path: polygon(9% 0, 100% 0, 91% 100%, 0 100%);
+  filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.4));
+}
+
+.finish-score-total {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 2px 0 5px;
+}
+
+/* Đường chéo tạo vách ngăn giữa tổng điểm và ba ô điểm nhỏ. */
+.finish-score-total::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #d9efff 15%, #d9efff 85%, transparent);
+  transform: skewX(-18deg);
+}
+
+.finish-score-chevron {
+  color: #d8f1ff;
+  font-size: clamp(16px, 1.8vw, 25px);
+  font-weight: 900;
+  line-height: 0.8;
+  text-shadow: 0 0 8px rgba(100, 210, 255, 0.65);
+}
+
+.finish-score-total strong {
+  font-size: clamp(24px, 3vw, 43px);
+  line-height: 1.1;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  font-variant-numeric: tabular-nums;
+}
+
+.finish-score-bonuses {
+  flex: 0 0 30%;
+  min-height: 25px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  padding-top: 5px;
+}
+
+.finish-score-bonus {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 100%;
+  color: #fff;
+  font-size: clamp(11px, 1.25vw, 17px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #000;
+}
+
+.finish-score-bonus + .finish-score-bonus::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10%;
+  bottom: 10%;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, #d8efff 20%, #d8efff 80%, transparent);
+  transform: skewX(-18deg);
+}
+
+.score-bar-countdown {
+  bottom: -8px;
+}
+
+.score-bar.is-finish-score-bar .score-bar-countdown {
+  left: 3.2%;
+  right: 24%;
+  bottom: -8px;
+}
+
+@media (max-width: 700px) {
+  .score-bar.is-finish-score-bar {
+    padding-right: 25%;
+  }
+
+  .finish-score-module {
+    right: 1.5%;
+    width: 23%;
+    padding: 4px 4px 6px;
+  }
+
+  .score-bar.is-finish-score-bar .score-bar-countdown {
+    right: 25%;
+  }
+}
