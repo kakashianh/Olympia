@@ -408,7 +408,7 @@
   bottom: 5px;
   width: 2px;
   background: rgba(205, 232, 255, 0.82);
-  transform: skewX(-18deg);
+  transform: rotate(-1.5deg);
 }
 
 .score-cell.is-active {
@@ -1487,7 +1487,7 @@
   color: #fff;
   background: linear-gradient(145deg, #15539a 0%, #0a3472 58%, #061d49 100%);
   border: 1px solid rgba(206, 232, 255, 0.92);
-  clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+  clip-path: polygon(22% 0, 88% 0, 100% 50%, 88% 100%, 0 100%);
   filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.4));
 }
 
@@ -1554,14 +1554,16 @@
 }
 
 .finish-score-bonus + .finish-score-bonus::before {
-  content: "/";
+  content: "";
   position: absolute;
   left: -2px;
-  top: 50%;
-  transform: translateY(-50%) skewX(-12deg);
-  color: #d8efff;
-  font-size: clamp(13px, 1.45vw, 19px);
-  line-height: 1;
+  top: 8%;
+  width: 2px;
+  height: 84%;
+  background: linear-gradient(180deg, #e7f5ff, #8fcaff);
+  transform: rotate(22deg);
+  transform-origin: center;
+  box-shadow: 0 0 3px rgba(160, 220, 255, 0.45);
 }
 
 .score-bar-countdown {
