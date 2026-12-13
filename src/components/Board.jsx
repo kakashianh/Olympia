@@ -18,6 +18,7 @@ export default function Board({ role, onLogout }) {
   const [questionIndex, setQuestionIndex] = useState(0)
   const [gameRound, setGameRound] = useState(1)
   const [showWinner, setShowWinner] = useState(false)
+  const [countdownToken, setCountdownToken] = useState(0)
   const [realtimeStatus, setRealtimeStatus] = useState('CONNECTING')
   const channelRef = useRef(null)
   const roomCode = new URLSearchParams(window.location.search).get('room') || 'olympia-live'
@@ -32,6 +33,20 @@ export default function Board({ role, onLogout }) {
         if (!Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= QUESTIONS.length) return
         setQuestionIndex(nextIndex)
         setAnsweringId(null)
+      })
+      .on('broadcast', { event: 'visibility_changed' }, ({ payload }) => {
+        if (typeof payload?.visible === 'boolean') setIsScoreBarVisible(payload.visible)
+      })
+      .on('broadcast', { event: 'round_changed' }, ({ payload }) => {
+        const nextRound = Number(payload?.round)
+        if (!Number.isInteger(nextRound) || nextRound < 1 || nextRound > 4) return
+        setGameRound(nextRound)
+        setShowWinner(Boolean(payload?.showWinner))
+        setAnsweringId(null)
+      })
+      .on('broadcast', { event: 'countdown_started' }, ({ payload }) => {
+        const token = Number(payload?.token)
+        if (Number.isFinite(token)) setCountdownToken(token)
       })
       .on('broadcast', { event: 'scores_changed' }, ({ payload }) => {
         if (!Array.isArray(payload?.candidates)) return
@@ -54,6 +69,20 @@ export default function Board({ role, onLogout }) {
       supabase.removeChannel(channel)
     }
   }, [roomCode])
+
+  const broadcast = async (event, payload) => {
+    if (!isMc || !channelRef.current) return
+    try {
+      const result = await channelRef.current.send({ type: 'broadcast', event, payload })
+      if (result !== 'ok') {
+        console.error(`[Olympia Realtime] ${event} failed:`, result)
+        setRealtimeStatus('CHANNEL_ERROR')
+      }
+    } catch (error) {
+      console.error(`[Olympia Realtime] ${event} exception:`, error)
+      setRealtimeStatus('CHANNEL_ERROR')
+    }
+  }
 
   const publishQuestionChange = async (index) => {
     if (!isMc || !channelRef.current) return
@@ -131,9 +160,31 @@ export default function Board({ role, onLogout }) {
 
   const goToNextRound = () => {
     if (!isMc) return
-    setGameRound((round) => (round % 4) + 1)
+    const nextRound = (gameRound % 4) + 1
+    setGameRound(nextRound)
     setAnsweringId(null)
     setShowWinner(false)
+    broadcast('round_changed', { round: nextRound, showWinner: false })
+  }
+
+  const toggleScoreBar = () => {
+    if (!isMc) return
+    const visible = !isScoreBarVisible
+    setIsScoreBarVisible(visible)
+    broadcast('visibility_changed', { visible })
+  }
+
+  const startCountdown = () => {
+    if (!isMc) return
+    const token = Date.now()
+    setCountdownToken(token)
+    broadcast('countdown_started', { token })
+  }
+
+  const announceWinner = () => {
+    if (!isMc) return
+    setShowWinner(true)
+    broadcast('round_changed', { round: 4, showWinner: true })
   }
 
   const reset = () => {
@@ -193,17 +244,19 @@ export default function Board({ role, onLogout }) {
                   onScoreClick={addScore}
                   showCountdown={gameRound === 4}
                   showFinishScores={gameRound === 4}
+                  countdownToken={countdownToken}
+                  onStartCountdown={startCountdown}
                 />}
                 {gameRound === 4 && isMc && !showWinner && (
                   <div className="round-next-control">
                     <span>{showWinner ? 'NGƯỜI CHIẾN THẮNG' : 'CÔNG BỐ KẾT QUẢ'}</span>
-                    <McArrow onClick={() => setShowWinner(true)} nextRound="Công bố người có điểm cao nhất" />
+                    <McArrow onClick={announceWinner} nextRound="Công bố người có điểm cao nhất" />
                   </div>
                 )}
               </>
             ) : (
               <>
-                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} />}
+                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} />}
                 <MainStage candidate={answering} />
                 {isMc && <div className="round-next-control"><span>VÒNG {gameRound}: {ROUND_NAMES[gameRound - 1]}</span><McArrow onClick={goToNextRound} nextRound={ROUND_NAMES[gameRound % 4]} /></div>}
               </>
@@ -224,7 +277,7 @@ export default function Board({ role, onLogout }) {
             question={currentQuestion.text}
             isMc={isMc}
             isScoreBarVisible={isScoreBarVisible}
-            onToggleScoreBar={() => setIsScoreBarVisible((visible) => !visible)}
+            onToggleScoreBar={toggleScoreBar}
             onNextRound={goToNextRound}
             isRoundTwo={gameRound > 1}
           />
