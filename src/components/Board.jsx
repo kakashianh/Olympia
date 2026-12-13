@@ -16,10 +16,12 @@ export default function Board({ role, onLogout }) {
   const [isScoreBarVisible, setIsScoreBarVisible] = useState(true)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [gameRound, setGameRound] = useState(1)
+  const [showWinner, setShowWinner] = useState(false)
   const currentQuestion = QUESTIONS[questionIndex]
   const ROUND_NAMES = ['Khởi động', 'Vượt chướng ngại vật', 'Tăng tốc', 'Về đích']
 
   const answering = candidates.find((item) => item.id === answeringId) || null
+  const winner = candidates.reduce((best, item) => (!best || item.score > best.score ? item : best), null)
 
   const selectCandidate = (id) => {
     if (!isMc) return
@@ -49,6 +51,7 @@ export default function Board({ role, onLogout }) {
     if (!isMc) return
     setGameRound((round) => (round % 4) + 1)
     setAnsweringId(null)
+    setShowWinner(false)
   }
 
   const reset = () => {
@@ -92,7 +95,7 @@ export default function Board({ role, onLogout }) {
           <div className={`stage-wrap${gameRound > 1 && gameRound < 4 ? ' round-two' : ''}`}>
             {gameRound === 1 || gameRound === 4 ? (
               <>
-                <MainStage candidate={answering} />
+                <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} />
                 {isScoreBarVisible && <ScoreQuestionBar
                   key={gameRound}
                   candidates={candidates}
@@ -105,6 +108,12 @@ export default function Board({ role, onLogout }) {
                   showCountdown={gameRound === 4}
                   showFinishScores={gameRound === 4}
                 />}
+                {gameRound === 4 && isMc && (
+                  <div className="round-next-control">
+                    <span>{showWinner ? 'NGƯỜI CHIẾN THẮNG' : 'CÔNG BỐ KẾT QUẢ'}</span>
+                    <McArrow onClick={() => setShowWinner(true)} nextRound="Công bố người có điểm cao nhất" />
+                  </div>
+                )}
               </>
             ) : (
               <>
