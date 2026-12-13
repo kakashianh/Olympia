@@ -1591,3 +1591,32 @@
     right: 25%;
   }
 }
+
+
+/* Supabase realtime connection indicator */
+.realtime-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #b9c5d8;
+  white-space: nowrap;
+}
+
+.realtime-status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e0a43b;
+  flex: 0 0 7px;
+}
+
+.realtime-status.is-connected::before {
+  background: #39c878;
+  box-shadow: 0 0 8px rgba(57, 200, 120, .55);
+}
+
+.realtime-status.is-disconnected::before {
+  background: #e0a43b;
+}
