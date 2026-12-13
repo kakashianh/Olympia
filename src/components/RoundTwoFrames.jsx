@@ -7,7 +7,7 @@ const CLUE_ROWS = [
 
 import { useState } from 'react'
 
-export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, round = 2, roundTitle = 'Vượt chướng ngại vật' }) {
+export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, onNextQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật' }) {
   const [revealedCells, setRevealedCells] = useState([])
   const revealCell = (number) => {
     if (!isMc) return
@@ -59,7 +59,19 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
         </div> : <div className="round-placeholder-content"><strong>{roundTitle.toUpperCase()}</strong><span>{round === 3 ? "Các câu hỏi tăng tốc sẽ hiển thị tại đây." : "Phần thi về đích sẽ hiển thị tại đây."}</span></div>}
       </section>
 
-      <section className="frame round-two-panel round-two-clue">
+      <section
+        className={`frame round-two-panel round-two-clue${isMc ? ' is-clickable' : ''}`}
+        onClick={isMc ? onNextQuestion : undefined}
+        onKeyDown={isMc ? (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            onNextQuestion?.()
+          }
+        } : undefined}
+        role={isMc ? 'button' : undefined}
+        tabIndex={isMc ? 0 : undefined}
+        aria-label={isMc ? 'Nhấn để chuyển sang câu hỏi tiếp theo' : undefined}
+      >
         <h2>{round === 2 ? "CÂU HỎI GỢI Ý" : "NỘI DUNG VÒNG THI"}</h2>
         <p>{question}</p>
       </section>
