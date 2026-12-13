@@ -872,40 +872,47 @@
 .round-two-candidates {
   grid-column: 1;
   grid-row: 1;
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 2px;
-  padding: 2px;
-  background: #0879c6;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 0;
+  padding: 0;
+  background-color: #09264d;
+  background-image: none;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  isolation: isolate;
 }
 
-.round-two-candidate {
+.round-two-image-cell {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   min-width: 0;
-  padding: 8px;
+  min-height: 0;
   color: #fff;
-  background: linear-gradient(135deg, #09264d, #123f7d);
-  font-size: clamp(12px, 1.2vw, 17px);
+  background: rgba(5, 29, 65, 0.18);
+  border: 1px solid rgba(53, 171, 255, 0.72);
 }
 
-.round-two-candidate strong {
+.round-two-image-cell strong {
   font-size: clamp(24px, 3vw, 42px);
-  text-shadow: 0 2px 3px #000;
+  line-height: 1;
+  text-shadow: 0 2px 4px #000;
 }
 
-.round-two-candidate span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.round-two-candidate b {
-  margin-left: auto;
-  color: #8fe7ff;
+.round-two-image-center {
+  position: absolute;
+  z-index: 2;
+  left: 28%;
+  top: 29%;
+  width: 44%;
+  height: 44%;
+  background: rgba(5, 28, 62, 0.18);
+  border: 2px solid rgba(53, 171, 255, 0.9);
+  pointer-events: none;
 }
 
 .round-two-obstacle {
