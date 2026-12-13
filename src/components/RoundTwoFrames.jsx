@@ -9,6 +9,11 @@ import { useState } from 'react'
 
 export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật' }) {
   const [revealedCells, setRevealedCells] = useState([])
+  const [clueOneStage, setClueOneStage] = useState(0)
+  const handleClueOneCircleClick = () => {
+    if (!isMc || clueOneStage >= 2) return
+    setClueOneStage((stage) => stage + 1)
+  }
   const revealCell = (number) => {
     if (!isMc) return
     setRevealedCells((revealed) => revealed.includes(number) ? revealed : [...revealed, number])
@@ -49,9 +54,28 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
           <div className="obstacle-circles">
             {CLUE_ROWS.map((row) => (
               <div className="obstacle-row" key={row.id}>
-                {Array.from({ length: row.count }, (_, index) => (
-                  <span className={`obstacle-circle ${row.color}`} key={index} />
-                ))}
+                {Array.from({ length: row.count }, (_, index) => {
+                  const isAnswerCircle = row.id === 1 && row.color === 'blue'
+                  const letters = ['s', 'a', 'o', 'a']
+                  return (
+                    <span
+                      className={['obstacle-circle', row.color, isAnswerCircle && clueOneStage === 2 ? 'is-brown' : '', isAnswerCircle && clueOneStage === 1 ? 'has-letter' : ''].filter(Boolean).join(' ')}
+                      key={index}
+                      onClick={isAnswerCircle && isMc ? handleClueOneCircleClick : undefined}
+                      role={isAnswerCircle && isMc ? 'button' : undefined}
+                      tabIndex={isAnswerCircle && isMc && clueOneStage < 2 ? 0 : undefined}
+                      onKeyDown={isAnswerCircle && isMc ? (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault()
+                          handleClueOneCircleClick()
+                        }
+                      } : undefined}
+                      aria-label={isAnswerCircle ? (clueOneStage === 0 ? 'Mở đáp án câu 1' : clueOneStage === 1 ? 'Chuyển các ô đáp án sang màu nâu' : 'Đáp án ' + letters[index]) : undefined}
+                    >
+                      {isAnswerCircle && clueOneStage === 1 ? letters[index] : ''}
+                    </span>
+                  )
+                })}
                 <button
                   type="button"
                   className="obstacle-row-number"
