@@ -42,7 +42,8 @@ const server = https.createServer({
   cert: fs.readFileSync(certPath),
 }, (req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'https://localhost').pathname)
-  const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '')
+  const appPath = pathname.replace(/^\\/Olympia\\/?/, '/')
+  const relative = appPath === '/' ? 'index.html' : appPath.replace(/^\\/+/, '')
   const requested = path.resolve(dist, relative)
   if (!requested.startsWith(dist + path.sep) && requested !== path.join(dist, 'index.html')) {
     res.writeHead(403).end('Forbidden')
