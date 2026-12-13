@@ -1213,3 +1213,36 @@
   outline: 2px solid #65d9ff;
   outline-offset: 3px;
 }
+
+
+/* Thanh đếm ngược 30 giây sát đáy khung câu hỏi gợi ý. */
+.round-two-clue {
+  position: relative;
+  padding-bottom: 18px;
+}
+
+.round-two-clue-timer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.round-two-clue-timer span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ff2438;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: round-two-countdown 30s linear forwards;
+  box-shadow: 0 0 8px rgba(255, 36, 56, 0.8);
+}
+
+@keyframes round-two-countdown {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
