@@ -911,7 +911,7 @@
   width: 44%;
   height: 44%;
   background: rgba(5, 28, 62, 0.18);
-  border: 2px solid rgba(53, 171, 255, 0.9);
+  border: 0;
   pointer-events: none;
 }
 
