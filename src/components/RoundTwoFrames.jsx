@@ -17,6 +17,7 @@ import { useState } from 'react'
 export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật' }) {
   const [revealedCells, setRevealedCells] = useState([])
   const [timerKey, setTimerKey] = useState(0)
+  const [timerRunning, setTimerRunning] = useState(false)
   const [clueStates, setClueStates] = useState({
     1: { revealed: false, brown: false },
     2: { revealed: false, brown: false },
@@ -119,8 +120,11 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
         <p>{question}</p>
         <button
           type="button"
-          className="round-two-clue-timer"
-          onClick={() => setTimerKey((key) => key + 1)}
+          className={`round-two-clue-timer${timerRunning ? " is-running" : ""}`}
+          onClick={() => {
+            setTimerKey((key) => key + 1)
+            setTimerRunning(true)
+          }}
           aria-label="Bắt đầu lại đồng hồ đếm ngược 30 giây"
           title="Nhấn để đếm lại từ đầu"
         >
