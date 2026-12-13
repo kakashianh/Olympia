@@ -7,6 +7,7 @@ import McPanel from './McPanel.jsx'
 import ControlPanel from './ControlPanel.jsx'
 import ScoreQuestionBar from './ScoreQuestionBar.jsx'
 import RoundTwoFrames from './RoundTwoFrames.jsx'
+import McArrow from './McArrow.jsx'
 
 export default function Board({ role, onLogout }) {
   const isMc = role === 'mc'
@@ -16,6 +17,7 @@ export default function Board({ role, onLogout }) {
   const [questionIndex, setQuestionIndex] = useState(0)
   const [gameRound, setGameRound] = useState(1)
   const currentQuestion = QUESTIONS[questionIndex]
+  const ROUND_NAMES = ['Khởi động', 'Vượt chướng ngại vật', 'Tăng tốc', 'Về đích']
 
   const answering = candidates.find((item) => item.id === answeringId) || null
 
@@ -39,7 +41,7 @@ export default function Board({ role, onLogout }) {
 
   const goToNextRound = () => {
     if (!isMc) return
-    setGameRound(2)
+    setGameRound((round) => (round % 4) + 1)
     setAnsweringId(null)
   }
 
@@ -97,8 +99,9 @@ export default function Board({ role, onLogout }) {
               </>
             ) : (
               <>
-                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} />}
+                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} />}
                 <MainStage candidate={answering} />
+                {isMc && <div className="round-next-control"><span>VÒNG {gameRound}: {ROUND_NAMES[gameRound - 1]}</span><McArrow onClick={goToNextRound} nextRound={ROUND_NAMES[gameRound % 4]} /></div>}
               </>
             )}
           </div>
@@ -119,7 +122,7 @@ export default function Board({ role, onLogout }) {
             isScoreBarVisible={isScoreBarVisible}
             onToggleScoreBar={() => setIsScoreBarVisible((visible) => !visible)}
             onNextRound={goToNextRound}
-            isRoundTwo={gameRound === 2}
+            isRoundTwo={gameRound > 1}
           />
           <McPanel />
         </aside>
