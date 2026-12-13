@@ -286,11 +286,11 @@
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
 }
 
-/* ---------- arrow (MC only, no function) ---------- */
+/* ---------- MC arrow inside question control panel ---------- */
 .mc-arrow {
-  position: absolute;
-  right: 18px;
-  bottom: 18px;
+  position: relative;
+  right: auto;
+  bottom: auto;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -610,6 +610,52 @@
   gap: 8px;
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(120, 200, 255, 0.3);
+}
+
+.score-visibility-toggle {
+  width: 30px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid rgba(139, 205, 255, 0.5);
+  border-radius: 6px;
+  color: #ccecff;
+  background: rgba(3, 22, 54, 0.72);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.score-visibility-toggle svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.score-visibility-toggle:hover,
+.score-visibility-toggle.is-visible {
+  color: #ffffff;
+  border-color: var(--cyan);
+  background: rgba(18, 132, 196, 0.48);
+  box-shadow: 0 0 10px rgba(79, 209, 255, 0.18);
+}
+
+.question-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.question-panel-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 10px;
 }
 
 .question-panel-text {
