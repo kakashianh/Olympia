@@ -13,6 +13,7 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
         style={backgroundImage ? { backgroundImage: `url("${backgroundImage}")` } : undefined}
         aria-label="Bảng hình ảnh gồm bốn ô và một ô trung tâm"
       >
+        <img className="round-two-candidates-background" src="https://img.magnific.com/free-vector/regal-king-with-crown-illustration_1308-173512.jpg?semt=ais_hybrid&w=740&q=80" alt="Minh họa nhà vua" />
         {[1, 2, 3, 4].map((number) => (
           <div className={`round-two-image-cell round-two-image-cell-${number}`} key={number}>
             <strong>{number}</strong>
