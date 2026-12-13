@@ -1,6 +1,6 @@
 const CLUE_ROWS = [
   { id: 1, count: 4, color: 'blue' },
-  { id: 2, count: 4, color: 'cyan' },
+  { id: 2, count: 4, color: 'blue' },
   { id: 3, count: 7, color: 'blue' },
   { id: 4, count: 7, color: 'blue' },
 ]
