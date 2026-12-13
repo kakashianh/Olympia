@@ -1029,6 +1029,27 @@
   background: radial-gradient(circle at 35% 28%, #fff 0 7%, #a9f8ff 20%, #18c8f4 58%, #0872b7 80%);
 }
 
+.obstacle-circle[role="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: clamp(15px, 2vw, 25px);
+  font-weight: 900;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+}
+
+.obstacle-circle.has-letter {
+  background: radial-gradient(circle at 35% 28%, #fff1d8 0 7%, #e9bd79 20%, #b87936 58%, #75431e 80%);
+}
+
+.obstacle-circle.is-brown {
+  background: radial-gradient(circle at 35% 28%, #e4c19a 0 7%, #9a6237 35%, #633719 75%);
+  border-color: #e2c09a;
+}
+
 .obstacle-row-number {
   display: grid;
   place-items: center;
