@@ -1,3 +1,5 @@
+import React from 'react'
+
 const CLUE_ROWS = [
   { id: 1, count: 4, color: 'blue' },
   { id: 2, count: 4, color: 'blue' },
@@ -12,13 +14,11 @@ const CLUE_ANSWERS = {
   4: ['s', 'a', 'o', 'b', 'c', 'd', 'e'],
 }
 
-import { useState } from 'react'
 
-export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật' }) {
-  const [revealedCells, setRevealedCells] = useState([])
-  const [timerKey, setTimerKey] = useState(0)
-  const [timerRunning, setTimerRunning] = useState(false)
-  const [clueStates, setClueStates] = useState({
+
+export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật', countdownToken = 0, onStartCountdown }) {
+  const [revealedCells, setRevealedCells] = React.useState([])
+  const [clueStates, setClueStates] = React.useState({
     1: { revealed: false, brown: false },
     2: { revealed: false, brown: false },
     3: { revealed: false, brown: false },
@@ -51,15 +51,12 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
           <p>{question}</p>
           <button
             type="button"
-            className={`round-three-timer${timerRunning ? ' is-running' : ''}`}
-            onClick={() => {
-              setTimerKey((key) => key + 1)
-              setTimerRunning(true)
-            }}
+            className={`round-three-timer${countdownToken ? ' is-running' : ''}`}
+            onClick={onStartCountdown}
             aria-label="Bắt đầu hoặc chạy lại đồng hồ đếm ngược 30 giây"
             title="Nhấn để bắt đầu hoặc đếm lại từ đầu"
           >
-            <span key={timerKey} />
+            <span key={countdownToken} />
           </button>
         </section>
       </div>
@@ -143,15 +140,12 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
         <p>{question}</p>
         <button
           type="button"
-          className={`round-two-clue-timer${timerRunning ? " is-running" : ""}`}
-          onClick={() => {
-            setTimerKey((key) => key + 1)
-            setTimerRunning(true)
-          }}
+          className={`round-two-clue-timer${countdownToken ? " is-running" : ""}`}
+          onClick={onStartCountdown}
           aria-label="Bắt đầu lại đồng hồ đếm ngược 30 giây"
           title="Nhấn để đếm lại từ đầu"
         >
-          <span key={timerKey} />
+          <span key={countdownToken} />
         </button>
       </section>
     </div>
