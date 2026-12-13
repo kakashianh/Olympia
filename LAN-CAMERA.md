@@ -1,31 +1,43 @@
 # Olympia Camera LAN (5 laptop)
 
 ## Kiến trúc
-- WebRTC P2P mesh: tối đa 5 laptop, video đi trực tiếp giữa các trình duyệt.
-- WebSocket signaling chạy trên chính máy chủ Olympia trong LAN.
-- Không dùng Supabase, LiveKit Cloud, STUN/TURN Internet cho kết nối cùng LAN.
-- Mỗi laptop cần một ID người tham gia ổn định và duy nhất trong phòng.
+- WebRTC P2P mesh: tối đa 5 laptop (MC + 4 thí sinh); video truyền trực tiếp giữa các trình duyệt.
+- WebSocket signaling chạy trên máy chủ Olympia trong LAN, chỉ chuyển tiếp SDP/ICE, không nhận video.
+- Không cần Supabase, LiveKit Cloud, STUN/TURN Internet khi 5 máy cùng LAN.
+- Mỗi laptop đăng nhập đúng một vai trò/vị trí: MC hoặc một trong 4 thí sinh.
 
-## Chuẩn bị HTTPS nội bộ
-Trình duyệt chỉ cho phép camera trong secure context. Dùng `mkcert` trên máy chủ LAN để tạo chứng chỉ được các laptop tin cậy.
+## 1. Chuẩn bị HTTPS nội bộ
+Trình duyệt chỉ cấp quyền camera trong secure context. Dùng `mkcert` trên máy chủ LAN.
 
-1. Cài mkcert trên máy chủ và từng laptop theo hướng dẫn của dự án mkcert.
-2. Trên máy chủ, lấy IP LAN (ví dụ `192.168.1.10`) và tạo chứng chỉ:
+1. Cài mkcert và cài local CA trên máy chủ.
+2. Lấy IP LAN cố định của máy chủ, ví dụ `192.168.1.10`.
+3. Tại thư mục dự án, tạo chứng chỉ:
    ```bash
-   mkcert -install
-   mkdir -p certs
    mkcert -key-file certs/lan-key.pem -cert-file certs/lan-cert.pem 192.168.1.10 localhost 127.0.0.1
    ```
-3. Cài/trust CA root của mkcert trên từng laptop còn lại. Không chia sẻ private key CA.
-4. Chạy:
-   ```bash
-   npm install
-   npm run build
-   npm run start:lan
-   ```
-5. Truy cập `https://192.168.1.10:4173` từ 5 laptop. Mở cổng TCP 4173 trên firewall máy chủ.
+4. Chạy `mkcert -CAROOT` trên máy chủ, lấy riêng file `rootCA.pem` trong thư mục đó. Cài/trust file này vào kho chứng chỉ tin cậy của từng laptop còn lại. **Không bao giờ sao chép hoặc chia sẻ `rootCA-key.pem`**.
+   - Windows: mở `rootCA.pem` → Install Certificate → Local Machine → Trusted Root Certification Authorities.
+   - macOS: mở Keychain Access, import vào System, đặt Trust thành Always Trust.
+   - Linux: cài root CA vào kho CA hệ thống theo distro.
+5. Đảm bảo firewall máy chủ cho phép TCP cổng 4173 trong mạng LAN.
 
-## Ghi chú
-- `certs/` không được commit lên Git; private key chỉ nằm trên máy chủ.
-- Signaling server giới hạn 5 peer/phòng và chỉ relay signaling, không nhận luồng video.
-- Phần UI camera và WebRTC peer lifecycle sẽ được tích hợp tiếp vào các avatar Olympia.
+## 2. Chạy Olympia trong LAN
+Trên máy chủ:
+```bash
+npm install
+npm run build
+npm run start:lan
+``
+
+Mở trên cả 5 laptop:
+`https://192.168.1.10:4173/Olympia/`
+
+Mỗi máy cấp quyền camera khi trình duyệt hỏi. MC chọn vai trò MC; 4 laptop còn lại chọn đúng thí sinh 1–4. Tất cả dùng cùng mã phòng trong URL (mặc định `olympia-live`).
+
+## 3. Lưu ý vận hành
+- Máy chủ và 5 laptop phải cùng mạng LAN; router/switch vẫn phải hoạt động khi mất Internet.
+- Chất lượng phụ thuộc Wi-Fi/LAN và camera laptop. Ưu tiên Wi-Fi 5 GHz hoặc Ethernet.
+- Mỗi người cần chọn vị trí duy nhất. Nếu cùng một vị trí được đăng nhập hai lần, máy thứ hai bị từ chối.
+- Chứng chỉ trong `certs/` và private key không được commit lên Git.
+- Mỗi máy tự gửi một luồng video đến bốn máy còn lại. Không có âm thanh trong bản triển khai này.
+- Bản P2P mesh hiện là nền tảng ban đầu; cần kiểm tra thực tế trên đủ 5 laptop và trình duyệt trước khi dùng trong chương trình trực tiếp.
