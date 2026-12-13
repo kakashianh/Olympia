@@ -90,10 +90,11 @@ export default function Board({ role, onLogout }) {
           </div>
 
           <div className={`stage-wrap${gameRound > 1 && gameRound < 4 ? ' round-two' : ''}`}>
-            {gameRound === 1 ? (
+            {gameRound === 1 || gameRound === 4 ? (
               <>
                 <MainStage candidate={answering} />
                 {isScoreBarVisible && <ScoreQuestionBar
+                  key={gameRound}
                   candidates={candidates}
                   question={currentQuestion.text}
                   onNextQuestion={goToNextQuestion}
@@ -101,6 +102,7 @@ export default function Board({ role, onLogout }) {
                   answering={answering}
                   isMc={isMc}
                   onScoreClick={addScore}
+                  showCountdown={gameRound === 4}
                 />}
               </>
             ) : (
