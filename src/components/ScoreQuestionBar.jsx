@@ -1,7 +1,11 @@
 import { AVATAR } from '../data/candidates.js'
+import { useState } from 'react'
 
 // Frame 8: the blue bar with 4 scores + the question + the answering candidate.
-export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion }) {
+export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false }) {
+  const [countdownKey, setCountdownKey] = useState(0)
+  const [countdownRunning, setCountdownRunning] = useState(false)
+
   return (
     <div className="frame score-bar">
       <span className="score-wing score-wing-left" aria-hidden="true" />
@@ -53,6 +57,22 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
       </div>
 
       <span className="score-timer">{timer}</span>
+      {showCountdown && (
+        <button
+          type="button"
+          className={`score-bar-countdown${countdownRunning ? ' is-running' : ''}`}
+          onClick={() => {
+            if (!isMc) return
+            setCountdownKey((key) => key + 1)
+            setCountdownRunning(true)
+          }}
+          disabled={!isMc}
+          aria-label="Bắt đầu hoặc chạy lại đồng hồ đếm ngược 30 giây"
+          title={isMc ? 'Nhấn để bắt đầu hoặc đếm lại từ đầu' : 'Đồng hồ 30 giây'}
+        >
+          <span key={countdownKey} />
+        </button>
+      )}
     </div>
   )
 }
