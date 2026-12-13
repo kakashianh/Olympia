@@ -1677,3 +1677,8 @@
   .topbar-right { flex-wrap: wrap; justify-content: flex-end; }
   .camera-status { display: none; }
 }
+
+.candidate-avatar {
+  display: block;
+  position: relative;
+}
