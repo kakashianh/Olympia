@@ -39,6 +39,12 @@ export default function Board({ role, onLogout }) {
     setAnsweringId(null)
   }
 
+  const selectQuestion = (index) => {
+    if (!isMc || index < 0 || index >= QUESTIONS.length) return
+    setQuestionIndex(index)
+    setAnsweringId(null)
+  }
+
   const goToNextRound = () => {
     if (!isMc) return
     setGameRound((round) => (round % 4) + 1)
@@ -99,7 +105,7 @@ export default function Board({ role, onLogout }) {
               </>
             ) : (
               <>
-                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} onNextQuestion={goToNextQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} />}
+                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} />}
                 <MainStage candidate={answering} />
                 {isMc && <div className="round-next-control"><span>VÒNG {gameRound}: {ROUND_NAMES[gameRound - 1]}</span><McArrow onClick={goToNextRound} nextRound={ROUND_NAMES[gameRound % 4]} /></div>}
               </>
