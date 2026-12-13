@@ -1251,8 +1251,11 @@
   background: #ff2438;
   transform: scaleX(0);
   transform-origin: left center;
-  animation: round-two-countdown 30s linear forwards;
   box-shadow: 0 0 8px rgba(255, 36, 56, 0.8);
+}
+
+.round-two-clue-timer.is-running span {
+  animation: round-two-countdown 30s linear forwards;
 }
 
 @keyframes round-two-countdown {
