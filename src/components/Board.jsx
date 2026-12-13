@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { supabase } from '../lib/supabase.js'
 import { INITIAL_CANDIDATES, QUESTIONS, TIMER } from '../data/candidates.js'
 import CandidateTile from './CandidateTile.jsx'
 import MainStage from './MainStage.jsx'
@@ -17,6 +18,41 @@ export default function Board({ role, onLogout }) {
   const [questionIndex, setQuestionIndex] = useState(0)
   const [gameRound, setGameRound] = useState(1)
   const [showWinner, setShowWinner] = useState(false)
+  const [realtimeStatus, setRealtimeStatus] = useState('CONNECTING')
+  const channelRef = useRef(null)
+  const roomCode = new URLSearchParams(window.location.search).get('room') || 'olympia-live'
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`olympia:${roomCode}`, {
+        config: { broadcast: { ack: true, self: false } },
+      })
+      .on('broadcast', { event: 'question_changed' }, ({ payload }) => {
+        const nextIndex = Number(payload?.questionIndex)
+        if (!Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= QUESTIONS.length) return
+        setQuestionIndex(nextIndex)
+        setAnsweringId(null)
+      })
+
+    channelRef.current = channel
+    channel.subscribe((status) => setRealtimeStatus(status))
+
+    return () => {
+      channelRef.current = null
+      supabase.removeChannel(channel)
+    }
+  }, [roomCode])
+
+  const publishQuestionChange = (index) => {
+    if (!isMc || !channelRef.current || realtimeStatus !== 'SUBSCRIBED') return
+    channelRef.current.send({
+      type: 'broadcast',
+      event: 'question_changed',
+      payload: { questionIndex: index },
+    }).then((result) => {
+      if (result?.status !== 'ok') setRealtimeStatus('CHANNEL_ERROR')
+    }).catch(() => setRealtimeStatus('CHANNEL_ERROR'))
+  }
   const currentQuestion = QUESTIONS[questionIndex]
   const ROUND_NAMES = ['Khởi động', 'Vượt chướng ngại vật', 'Tăng tốc', 'Về đích']
 
@@ -37,14 +73,17 @@ export default function Board({ role, onLogout }) {
 
   const goToNextQuestion = () => {
     if (!isMc) return
-    setQuestionIndex((index) => (index + 1) % QUESTIONS.length)
+    const nextIndex = (questionIndex + 1) % QUESTIONS.length
+    setQuestionIndex(nextIndex)
     setAnsweringId(null)
+    publishQuestionChange(nextIndex)
   }
 
   const selectQuestion = (index) => {
     if (!isMc || index < 0 || index >= QUESTIONS.length) return
     setQuestionIndex(index)
     setAnsweringId(null)
+    publishQuestionChange(index)
   }
 
   const goToNextRound = () => {
@@ -70,6 +109,9 @@ export default function Board({ role, onLogout }) {
         <div className="topbar-right">
           <span className={`role-chip ${isMc ? 'role-chip-mc' : 'role-chip-player'}`}>
             {isMc ? 'Chế độ MC' : 'Chế độ thí sinh'}
+          </span>
+          <span className={`realtime-status ${realtimeStatus === 'SUBSCRIBED' ? 'is-connected' : 'is-disconnected'}`} title={`Phòng: ${roomCode}`}>
+            {realtimeStatus === 'SUBSCRIBED' ? 'Đã kết nối trực tiếp' : 'Đang kết nối màn hình…'}
           </span>
           <button type="button" className="logout-btn" onClick={onLogout}>
             Đổi vai trò
