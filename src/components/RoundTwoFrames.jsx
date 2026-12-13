@@ -5,7 +5,15 @@ const CLUE_ROWS = [
   { id: 4, count: 7, color: 'blue' },
 ]
 
-export default function RoundTwoFrames({ candidates, question, backgroundImage, round = 2, roundTitle = 'Vượt chướng ngại vật' }) {
+import { useState } from 'react'
+
+export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, round = 2, roundTitle = 'Vượt chướng ngại vật' }) {
+  const [revealedCells, setRevealedCells] = useState([])
+  const revealCell = (number) => {
+    if (!isMc) return
+    setRevealedCells((revealed) => revealed.includes(number) ? revealed : [...revealed, number])
+  }
+
   return (
     <div className="round-two-score-bar">
       <section
@@ -15,9 +23,16 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
       >
         <img className="round-two-candidates-background" src="https://img.magnific.com/free-vector/regal-king-with-crown-illustration_1308-173512.jpg?semt=ais_hybrid&w=740&q=80" alt="Minh họa nhà vua" />
         {[1, 2, 3, 4].map((number) => (
-          <div className={`round-two-image-cell round-two-image-cell-${number}`} key={number}>
+          <button
+            type="button"
+            className={`round-two-image-cell round-two-image-cell-${number}${revealedCells.includes(number) ? ' is-revealed' : ''}`}
+            key={number}
+            onClick={() => revealCell(number)}
+            disabled={!isMc || revealedCells.includes(number)}
+            aria-label={`Mở ô số ${number}`}
+          >
             <strong>{number}</strong>
-          </div>
+          </button>
         ))}
         <div className="round-two-image-center" aria-hidden="true" />
       </section>
