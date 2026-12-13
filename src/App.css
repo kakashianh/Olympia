@@ -843,3 +843,229 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* ---------- round 2: Vượt chướng ngại vật ---------- */
+.stage-wrap.round-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 10px;
+  min-height: 480px;
+  align-items: stretch;
+}
+
+.round-two-score-bar {
+  display: contents;
+}
+
+.round-two-panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-color: #168bd0;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #09264d 0%, #103c78 100%);
+  box-shadow: inset 0 0 0 1px rgba(70, 185, 255, 0.18), 0 5px 16px rgba(0, 0, 0, 0.24);
+}
+
+.round-two-candidates {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  background: #0879c6;
+}
+
+.round-two-candidate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  color: #fff;
+  background: linear-gradient(135deg, #09264d, #123f7d);
+  font-size: clamp(12px, 1.2vw, 17px);
+}
+
+.round-two-candidate strong {
+  font-size: clamp(24px, 3vw, 42px);
+  text-shadow: 0 2px 3px #000;
+}
+
+.round-two-candidate span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.round-two-candidate b {
+  margin-left: auto;
+  color: #8fe7ff;
+}
+
+.round-two-obstacle {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 12px;
+}
+
+.round-two-obstacle h2,
+.round-two-clue h2 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: clamp(13px, 1.4vw, 20px);
+  font-weight: 900;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.round-two-obstacle h2 {
+  padding: 7px 10px;
+  background: linear-gradient(90deg, #08aeea, #0877cb);
+  border: 1px solid #65d9ff;
+  border-radius: 3px;
+}
+
+.obstacle-content {
+  display: grid;
+  grid-template-columns: 1fr 34px;
+  gap: 10px;
+  height: calc(100% - 44px);
+  align-items: center;
+}
+
+.obstacle-circles {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 5px;
+  min-width: 0;
+}
+
+.obstacle-row {
+  display: flex;
+  justify-content: flex-start;
+  gap: clamp(3px, 0.6vw, 9px);
+}
+
+.obstacle-circle {
+  width: clamp(17px, 3.1vw, 43px);
+  aspect-ratio: 1;
+  flex: 0 1 43px;
+  border-radius: 50%;
+  border: 2px solid #d8efff;
+  background: radial-gradient(circle at 35% 28%, #e8f8ff 0 7%, #64caff 20%, #0873c6 58%, #06366e 78%);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.3), 0 1px 4px #000;
+}
+
+.obstacle-circle.cyan {
+  background: radial-gradient(circle at 35% 28%, #fff 0 7%, #a9f8ff 20%, #18c8f4 58%, #0872b7 80%);
+}
+
+.obstacle-numbers {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 5px;
+}
+
+.obstacle-numbers b {
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 22px;
+  background: linear-gradient(135deg, #315c9b, #102d5c);
+  box-shadow: inset 0 0 0 1px rgba(130, 190, 255, 0.3);
+}
+
+.round-two-clue {
+  grid-column: 1;
+  grid-row: 2;
+  padding: 14px;
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.round-two-clue h2 {
+  text-align: left;
+  color: #9fe9ff;
+}
+
+.round-two-clue p {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(13px, 1.35vw, 19px);
+  line-height: 1.55;
+  font-weight: 750;
+}
+
+.stage-wrap.round-two > .main-stage {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  border-radius: 5px;
+}
+
+.stage-wrap.round-two > .main-stage .stage-avatar {
+  width: min(65%, 230px);
+}
+
+.mc-arrow {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mc-arrow:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+@media (max-width: 700px) {
+  .stage-wrap.round-two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(180px, 1fr) minmax(170px, 0.9fr);
+    min-height: 390px;
+    gap: 6px;
+  }
+
+  .round-two-panel {
+    padding: 7px;
+  }
+
+  .round-two-candidates {
+    padding: 2px;
+  }
+
+  .round-two-candidate {
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .round-two-candidate span {
+    width: 100%;
+    text-align: center;
+  }
+
+  .obstacle-numbers {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .obstacle-numbers b {
+    min-height: 22px;
+    font-size: 15px;
+  }
+}
