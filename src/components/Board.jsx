@@ -19,6 +19,13 @@ export default function Board({ role, onLogout }) {
   const [gameRound, setGameRound] = useState(1)
   const [showWinner, setShowWinner] = useState(false)
   const [countdownToken, setCountdownToken] = useState(0)
+  const [revealedCells, setRevealedCells] = useState([])
+  const [clueStates, setClueStates] = useState({
+    1: { revealed: false, brown: false },
+    2: { revealed: false, brown: false },
+    3: { revealed: false, brown: false },
+    4: { revealed: false, brown: false },
+  })
   const [realtimeStatus, setRealtimeStatus] = useState('CONNECTING')
   const channelRef = useRef(null)
   const roomCode = new URLSearchParams(window.location.search).get('room') || 'olympia-live'
@@ -47,6 +54,27 @@ export default function Board({ role, onLogout }) {
       .on('broadcast', { event: 'countdown_started' }, ({ payload }) => {
         const token = Number(payload?.token)
         if (Number.isFinite(token)) setCountdownToken(token)
+      })
+      .on('broadcast', { event: 'answering_changed' }, ({ payload }) => {
+        const id = payload?.candidateId
+        setAnsweringId(id === null ? null : (INITIAL_CANDIDATES.some((candidate) => candidate.id === id) ? id : null))
+      })
+      .on('broadcast', { event: 'round_two_state' }, ({ payload }) => {
+        if (payload?.action === 'reveal_cell') {
+          setRevealedCells((cells) => cells.includes(payload.number) ? cells : [...cells, payload.number])
+        }
+        if (payload?.action === 'reveal_clue') {
+          setClueStates((states) => ({
+            ...states,
+            [payload.rowId]: { ...states[payload.rowId], revealed: true },
+          }))
+        }
+        if (payload?.action === 'brown_clue') {
+          setClueStates((states) => ({
+            ...states,
+            [payload.rowId]: { ...states[payload.rowId], brown: true },
+          }))
+        }
       })
       .on('broadcast', { event: 'scores_changed' }, ({ payload }) => {
         if (!Array.isArray(payload?.candidates)) return
@@ -114,6 +142,23 @@ export default function Board({ role, onLogout }) {
   const selectCandidate = (id) => {
     if (!isMc) return
     setAnsweringId(id)
+    broadcast('answering_changed', { candidateId: id })
+  }
+
+  const revealRoundTwoCell = (number) => {
+    if (!isMc) return
+    setRevealedCells((cells) => cells.includes(number) ? cells : [...cells, number])
+    broadcast('round_two_state', { action: 'reveal_cell', number })
+  }
+
+  const changeClueState = (rowId, action) => {
+    if (!isMc) return
+    if (action === 'reveal_clue') {
+      setClueStates((states) => ({ ...states, [rowId]: { ...states[rowId], revealed: true } }))
+    } else if (action === 'brown_clue') {
+      setClueStates((states) => ({ ...states, [rowId]: { ...states[rowId], brown: true } }))
+    }
+    broadcast('round_two_state', { action, rowId })
   }
 
   const publishScores = async (nextCandidates) => {
@@ -256,7 +301,7 @@ export default function Board({ role, onLogout }) {
               </>
             ) : (
               <>
-                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} />}
+                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} />}
                 <MainStage candidate={answering} />
                 {isMc && <div className="round-next-control"><span>VÒNG {gameRound}: {ROUND_NAMES[gameRound - 1]}</span><McArrow onClick={goToNextRound} nextRound={ROUND_NAMES[gameRound % 4]} /></div>}
               </>
