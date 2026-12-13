@@ -6,12 +6,12 @@ import QuestionPanel from './QuestionPanel.jsx'
 import McPanel from './McPanel.jsx'
 import ControlPanel from './ControlPanel.jsx'
 import ScoreQuestionBar from './ScoreQuestionBar.jsx'
-import McArrow from './McArrow.jsx'
 
 export default function Board({ role, onLogout }) {
   const isMc = role === 'mc'
   const [candidates, setCandidates] = useState(INITIAL_CANDIDATES)
   const [answeringId, setAnsweringId] = useState(null)
+  const [isScoreBarVisible, setIsScoreBarVisible] = useState(true)
 
   const answering = candidates.find((item) => item.id === answeringId) || null
 
@@ -67,16 +67,14 @@ export default function Board({ role, onLogout }) {
 
           <div className="stage-wrap">
             <MainStage candidate={answering} />
-            {isMc && <McArrow />}
-
-            <ScoreQuestionBar
+            {isScoreBarVisible && <ScoreQuestionBar
               candidates={candidates}
               question={QUESTION}
               timer={TIMER}
               answering={answering}
               isMc={isMc}
               onScoreClick={addScore}
-            />
+            />}
           </div>
         </section>
 
@@ -89,7 +87,12 @@ export default function Board({ role, onLogout }) {
               onReset={reset}
             />
           )}
-          <QuestionPanel question={QUESTION} />
+          <QuestionPanel
+            question={QUESTION}
+            isMc={isMc}
+            isScoreBarVisible={isScoreBarVisible}
+            onToggleScoreBar={() => setIsScoreBarVisible((visible) => !visible)}
+          />
           <McPanel />
         </aside>
       </div>
