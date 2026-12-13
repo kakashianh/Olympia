@@ -34,7 +34,13 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
             <strong>{number}</strong>
           </button>
         ))}
-        <div className="round-two-image-center" aria-hidden="true" />
+        <button
+          type="button"
+          className={`round-two-image-center${revealedCells.includes('center') ? ' is-revealed' : ''}`}
+          onClick={() => revealCell('center')}
+          disabled={!isMc || revealedCells.includes('center')}
+          aria-label="Mở ô chính giữa"
+        />
       </section>
 
       <section className="frame round-two-panel round-two-obstacle">
