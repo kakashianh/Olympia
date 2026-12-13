@@ -941,8 +941,20 @@
   top: 29%;
   width: 44%;
   height: 44%;
-  background: rgba(5, 28, 62, 0.18);
-  border: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #0b4e8b 0%, #082b58 100%);
+  border: 1px solid rgba(53, 171, 255, 0.72);
+  cursor: pointer;
+}
+
+.round-two-image-center:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.round-two-image-center.is-revealed {
+  background: transparent;
+  border-color: transparent;
   pointer-events: none;
 }
 
