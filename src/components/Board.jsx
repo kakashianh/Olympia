@@ -83,7 +83,7 @@ export default function Board({ role, onLogout }) {
             ))}
           </div>}
 
-          <div className={`stage-wrap${gameRound === 2 ? ' round-two' : ''}`}>
+          <div className={`stage-wrap${gameRound > 1 ? ' round-two' : ''}`}>
             {gameRound === 1 ? (
               <>
                 <MainStage candidate={answering} />
