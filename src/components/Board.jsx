@@ -70,7 +70,7 @@ export default function Board({ role, onLogout }) {
 
       <div className="board">
         <section className="col-left">
-          {gameRound === 1 && <div className="candidates-row">
+          <div className="candidates-row">
             {candidates.map((candidate, index) => (
               <CandidateTile
                 key={candidate.id}
@@ -81,7 +81,7 @@ export default function Board({ role, onLogout }) {
                 onSelect={selectCandidate}
               />
             ))}
-          </div>}
+          </div>
 
           <div className={`stage-wrap${gameRound > 1 ? ' round-two' : ''}`}>
             {gameRound === 1 ? (
