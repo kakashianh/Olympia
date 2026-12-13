@@ -35,7 +35,10 @@ export default function Board({ role, onLogout }) {
       })
 
     channelRef.current = channel
-    channel.subscribe((status) => setRealtimeStatus(status))
+    channel.subscribe((status, error) => {
+      setRealtimeStatus(status)
+      if (error) console.error('[Olympia Realtime] Subscribe error:', error)
+    })
 
     return () => {
       channelRef.current = null
@@ -43,15 +46,26 @@ export default function Board({ role, onLogout }) {
     }
   }, [roomCode])
 
-  const publishQuestionChange = (index) => {
-    if (!isMc || !channelRef.current || realtimeStatus !== 'SUBSCRIBED') return
-    channelRef.current.send({
-      type: 'broadcast',
-      event: 'question_changed',
-      payload: { questionIndex: index },
-    }).then((result) => {
-      if (result?.status !== 'ok') setRealtimeStatus('CHANNEL_ERROR')
-    }).catch(() => setRealtimeStatus('CHANNEL_ERROR'))
+  const publishQuestionChange = async (index) => {
+    if (!isMc || !channelRef.current) return
+
+    try {
+      // Supabase sends over WebSocket when subscribed, and falls back to HTTP
+      // while the channel is still joining.
+      const result = await channelRef.current.send({
+        type: 'broadcast',
+        event: 'question_changed',
+        payload: { questionIndex: index },
+      })
+
+      if (result !== 'ok') {
+        console.error('[Olympia Realtime] Broadcast failed:', result)
+        setRealtimeStatus('CHANNEL_ERROR')
+      }
+    } catch (error) {
+      console.error('[Olympia Realtime] Broadcast exception:', error)
+      setRealtimeStatus('CHANNEL_ERROR')
+    }
   }
   const currentQuestion = QUESTIONS[questionIndex]
   const ROUND_NAMES = ['Khởi động', 'Vượt chướng ngại vật', 'Tăng tốc', 'Về đích']
@@ -111,7 +125,7 @@ export default function Board({ role, onLogout }) {
             {isMc ? 'Chế độ MC' : 'Chế độ thí sinh'}
           </span>
           <span className={`realtime-status ${realtimeStatus === 'SUBSCRIBED' ? 'is-connected' : 'is-disconnected'}`} title={`Phòng: ${roomCode}`}>
-            {realtimeStatus === 'SUBSCRIBED' ? 'Đã kết nối trực tiếp' : 'Đang kết nối màn hình…'}
+            {realtimeStatus === 'SUBSCRIBED' ? 'Đã kết nối trực tiếp' : realtimeStatus === 'CHANNEL_ERROR' || realtimeStatus === 'CLOSED' ? 'Lỗi kết nối trực tiếp' : 'Đang kết nối màn hình…'}
           </span>
           <button type="button" className="logout-btn" onClick={onLogout}>
             Đổi vai trò
