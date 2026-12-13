@@ -68,16 +68,16 @@ export default function Board({ role, onLogout }) {
           <div className="stage-wrap">
             <MainStage candidate={answering} />
             {isMc && <McArrow />}
-          </div>
 
-          <ScoreQuestionBar
-            candidates={candidates}
-            question={QUESTION}
-            timer={TIMER}
-            answering={answering}
-            isMc={isMc}
-            onScoreClick={addScore}
-          />
+            <ScoreQuestionBar
+              candidates={candidates}
+              question={QUESTION}
+              timer={TIMER}
+              answering={answering}
+              isMc={isMc}
+              onScoreClick={addScore}
+            />
+          </div>
         </section>
 
         <aside className="col-right">
