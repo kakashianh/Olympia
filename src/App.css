@@ -906,8 +906,26 @@
   min-width: 0;
   min-height: 0;
   color: #fff;
-  background: rgba(5, 29, 65, 0.18);
+  padding: 0;
+  font: inherit;
+  cursor: default;
+  background: linear-gradient(135deg, #0b4e8b 0%, #082b58 100%);
   border: 1px solid rgba(53, 171, 255, 0.72);
+}
+
+.round-two-image-cell:disabled {
+  opacity: 1;
+}
+
+.round-two-image-cell.is-revealed {
+  color: transparent;
+  background: transparent;
+  border-color: transparent;
+  pointer-events: none;
+}
+
+.round-two-image-cell:not(:disabled) {
+  cursor: pointer;
 }
 
 .round-two-image-cell strong {
