@@ -5,17 +5,20 @@ const CLUE_ROWS = [
   { id: 4, count: 7, color: 'blue' },
 ]
 
-export default function RoundTwoFrames({ candidates, question, round = 2, roundTitle = 'Vượt chướng ngại vật' }) {
+export default function RoundTwoFrames({ candidates, question, backgroundImage, round = 2, roundTitle = 'Vượt chướng ngại vật' }) {
   return (
     <div className="round-two-score-bar">
-      <section className="frame round-two-panel round-two-candidates">
-        {candidates.map((candidate, index) => (
-          <div className="round-two-candidate" key={candidate.id}>
-            <strong>{index + 1}</strong>
-            <span>{candidate.name}</span>
-            <b>{candidate.score}</b>
+      <section
+        className="frame round-two-panel round-two-candidates"
+        style={backgroundImage ? { backgroundImage: `url("${backgroundImage}")` } : undefined}
+        aria-label="Bảng hình ảnh gồm bốn ô và một ô trung tâm"
+      >
+        {[1, 2, 3, 4].map((number) => (
+          <div className={`round-two-image-cell round-two-image-cell-${number}`} key={number}>
+            <strong>{number}</strong>
           </div>
         ))}
+        <div className="round-two-image-center" aria-hidden="true" />
       </section>
 
       <section className="frame round-two-panel round-two-obstacle">
