@@ -1167,17 +1167,23 @@
 .round-placeholder-content span { font-size: clamp(12px, 1.2vw, 16px); }
 
 
-/* MC có thể nhấn khung câu hỏi gợi ý để chuyển câu. */
-.round-two-clue.is-clickable {
+.obstacle-row-number {
+  padding: 0;
+  border: 0;
+  font-family: inherit;
   cursor: pointer;
 }
 
-.round-two-clue.is-clickable:hover {
-  border-color: #65d9ff;
-  box-shadow: inset 0 0 0 1px rgba(101, 217, 255, 0.28), 0 5px 18px rgba(0, 0, 0, 0.3);
+.obstacle-row-number:disabled {
+  cursor: default;
+  opacity: 1;
 }
 
-.round-two-clue.is-clickable:focus-visible {
+.obstacle-row-number:not(:disabled):hover {
+  filter: brightness(1.25);
+}
+
+.obstacle-row-number:focus-visible {
   outline: 2px solid #65d9ff;
   outline-offset: 3px;
 }
