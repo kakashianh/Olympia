@@ -992,11 +992,11 @@
 }
 
 .obstacle-content {
-  display: grid;
-  grid-template-columns: 1fr 34px;
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
   height: calc(100% - 44px);
-  align-items: center;
+  align-items: stretch;
 }
 
 .obstacle-circles {
@@ -1009,8 +1009,10 @@
 
 .obstacle-row {
   display: flex;
+  align-items: center;
   justify-content: flex-start;
   gap: clamp(3px, 0.6vw, 9px);
+  width: 100%;
 }
 
 .obstacle-circle {
@@ -1027,17 +1029,12 @@
   background: radial-gradient(circle at 35% 28%, #fff 0 7%, #a9f8ff 20%, #18c8f4 58%, #0872b7 80%);
 }
 
-.obstacle-numbers {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  gap: 5px;
-}
-
-.obstacle-numbers b {
+.obstacle-row-number {
   display: grid;
   place-items: center;
+  flex: 0 0 34px;
   min-height: 30px;
+  margin-left: auto;
   border-radius: 8px;
   color: #fff;
   font-size: 22px;
