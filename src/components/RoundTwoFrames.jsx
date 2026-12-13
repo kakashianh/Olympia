@@ -16,31 +16,15 @@ const CLUE_ANSWERS = {
 
 
 
-export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật', countdownToken = 0, onStartCountdown }) {
-  const [revealedCells, setRevealedCells] = React.useState([])
-  const [clueStates, setClueStates] = React.useState({
-    1: { revealed: false, brown: false },
-    2: { revealed: false, brown: false },
-    3: { revealed: false, brown: false },
-    4: { revealed: false, brown: false },
-  })
+export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật', countdownToken = 0, onStartCountdown, revealedCells = [], clueStates = {}, onRevealCell, onClueAction }) {
   const handleClueCircleClick = (rowId, cellIndex, cellCount) => {
     if (!isMc) return
-    if (cellIndex === 0) {
-      setClueStates((states) => ({
-        ...states,
-        [rowId]: { ...states[rowId], revealed: true },
-      }))
-    } else if (cellIndex === cellCount - 1) {
-      setClueStates((states) => ({
-        ...states,
-        [rowId]: { ...states[rowId], brown: true },
-      }))
-    }
+    if (cellIndex === 0) onClueAction?.(rowId, 'reveal_clue')
+    else if (cellIndex === cellCount - 1) onClueAction?.(rowId, 'brown_clue')
   }
   const revealCell = (number) => {
     if (!isMc) return
-    setRevealedCells((revealed) => revealed.includes(number) ? revealed : [...revealed, number])
+    onRevealCell?.(number)
   }
 
   if (round === 3) {
