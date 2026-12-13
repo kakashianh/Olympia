@@ -1,11 +1,30 @@
-export default function QuestionPanel({ question }) {
+export default function QuestionPanel({ question, isMc, isScoreBarVisible, onToggleScoreBar }) {
   return (
     <div className="frame question-panel">
       <div className="question-panel-head">
-        <span className="panel-title">Câu hỏi</span>
-        <span className="panel-tag">Chung</span>
+        <span className="panel-title">Bảng điều khiển câu hỏi</span>
+        <button
+          type="button"
+          className={`score-visibility-toggle${isScoreBarVisible ? ' is-visible' : ''}`}
+          onClick={onToggleScoreBar}
+          aria-label={isScoreBarVisible ? 'Ẩn thanh điểm trên sân khấu' : 'Hiện thanh điểm trên sân khấu'}
+          aria-pressed={isScoreBarVisible}
+          title={isScoreBarVisible ? 'Ẩn thanh điểm' : 'Hiện thanh điểm'}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
       </div>
       <p className="question-panel-text">{question}</p>
+      {isMc && (
+        <div className="question-panel-footer">
+          <McArrow />
+        </div>
+      )}
     </div>
   )
 }
+
+import McArrow from './McArrow.jsx'
