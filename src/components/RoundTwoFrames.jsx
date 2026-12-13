@@ -116,6 +116,9 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
       <section className="frame round-two-panel round-two-clue">
         <h2>{round === 2 ? "CÂU HỎI GỢI Ý" : "NỘI DUNG VÒNG THI"}</h2>
         <p>{question}</p>
+        <div className="round-two-clue-timer" role="progressbar" aria-label="Thời gian còn lại" aria-valuemin="0" aria-valuemax="30">
+          <span />
+        </div>
       </section>
     </div>
   )
