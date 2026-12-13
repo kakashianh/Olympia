@@ -103,6 +103,7 @@ export default function Board({ role, onLogout }) {
                   isMc={isMc}
                   onScoreClick={addScore}
                   showCountdown={gameRound === 4}
+                  showFinishScores={gameRound === 4}
                 />}
               </>
             ) : (
