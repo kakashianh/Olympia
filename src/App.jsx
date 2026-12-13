@@ -4,11 +4,8 @@ import Login from './components/Login.jsx'
 import Board from './components/Board.jsx'
 
 export default function App() {
-  const [role, setRole] = useState(null)
+  const [session, setSession] = useState(null)
 
-  if (!role) {
-    return <Login onLogin={setRole} />
-  }
-
-  return <Board role={role} onLogout={() => setRole(null)} />
+  if (!session) return <Login onLogin={setSession} />
+  return <Board role={session.role} candidateId={session.candidateId} onLogout={() => setSession(null)} />
 }
