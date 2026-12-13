@@ -6,6 +6,7 @@ import QuestionPanel from './QuestionPanel.jsx'
 import McPanel from './McPanel.jsx'
 import ControlPanel from './ControlPanel.jsx'
 import ScoreQuestionBar from './ScoreQuestionBar.jsx'
+import RoundTwoFrames from './RoundTwoFrames.jsx'
 
 export default function Board({ role, onLogout }) {
   const isMc = role === 'mc'
@@ -13,6 +14,7 @@ export default function Board({ role, onLogout }) {
   const [answeringId, setAnsweringId] = useState(null)
   const [isScoreBarVisible, setIsScoreBarVisible] = useState(true)
   const [questionIndex, setQuestionIndex] = useState(0)
+  const [gameRound, setGameRound] = useState(1)
   const currentQuestion = QUESTIONS[questionIndex]
 
   const answering = candidates.find((item) => item.id === answeringId) || null
@@ -32,6 +34,12 @@ export default function Board({ role, onLogout }) {
   const goToNextQuestion = () => {
     if (!isMc) return
     setQuestionIndex((index) => (index + 1) % QUESTIONS.length)
+    setAnsweringId(null)
+  }
+
+  const goToNextRound = () => {
+    if (!isMc) return
+    setGameRound(2)
     setAnsweringId(null)
   }
 
@@ -60,7 +68,7 @@ export default function Board({ role, onLogout }) {
 
       <div className="board">
         <section className="col-left">
-          <div className="candidates-row">
+          {gameRound === 1 && <div className="candidates-row">
             {candidates.map((candidate, index) => (
               <CandidateTile
                 key={candidate.id}
@@ -71,19 +79,28 @@ export default function Board({ role, onLogout }) {
                 onSelect={selectCandidate}
               />
             ))}
-          </div>
+          </div>}
 
-          <div className="stage-wrap">
-            <MainStage candidate={answering} />
-            {isScoreBarVisible && <ScoreQuestionBar
+          <div className={`stage-wrap${gameRound === 2 ? ' round-two' : ''}`}>
+            {gameRound === 1 ? (
+              <>
+                <MainStage candidate={answering} />
+                {isScoreBarVisible && <ScoreQuestionBar
               candidates={candidates}
               question={currentQuestion.text}
               onNextQuestion={goToNextQuestion}
               timer={TIMER}
               answering={answering}
               isMc={isMc}
-              onScoreClick={addScore}
-            />}
+                  onScoreClick={addScore}
+                />}
+              </>
+            ) : (
+              <>
+                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} />}
+                <MainStage candidate={answering} />
+              </>
+            )}
           </div>
         </section>
 
@@ -101,6 +118,8 @@ export default function Board({ role, onLogout }) {
             isMc={isMc}
             isScoreBarVisible={isScoreBarVisible}
             onToggleScoreBar={() => setIsScoreBarVisible((visible) => !visible)}
+            onNextRound={goToNextRound}
+            isRoundTwo={gameRound === 2}
           />
           <McPanel />
         </aside>
