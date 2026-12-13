@@ -847,6 +847,11 @@
 
 /* ---------- round 2: Vượt chướng ngại vật ---------- */
 .stage-wrap.round-two {
+  background-image: url("https://img.magnific.com/vector-cao-cap/mot-nen-mau-xanh-lam-voi-mot-mo-hinh-cui-tren-do_823925-2163.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 12px;
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1.08fr) minmax(0, 0.92fr);
