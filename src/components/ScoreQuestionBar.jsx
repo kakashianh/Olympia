@@ -2,12 +2,12 @@ import { AVATAR } from '../data/candidates.js'
 import { useState } from 'react'
 
 // Frame 8: the blue bar with 4 scores + the question + the answering candidate.
-export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false }) {
+export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false, showFinishScores = false }) {
   const [countdownKey, setCountdownKey] = useState(0)
   const [countdownRunning, setCountdownRunning] = useState(false)
 
   return (
-    <div className="frame score-bar">
+    <div className={`frame score-bar${showFinishScores ? ' is-finish-score-bar' : ''}`}>
       <span className="score-wing score-wing-left" aria-hidden="true" />
       <span className="score-wing score-wing-right" aria-hidden="true" />
       <div className="score-row">
@@ -57,6 +57,19 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
       </div>
 
       <span className="score-timer">{timer}</span>
+      {showFinishScores && (
+        <aside className="finish-score-module" aria-label="Điểm thí sinh đang trả lời">
+          <div className="finish-score-total">
+            <span className="finish-score-chevron" aria-hidden="true">⌃</span>
+            <strong>{answering?.score ?? 0}</strong>
+          </div>
+          <div className="finish-score-bonuses" aria-label="Các mức điểm">
+            {[20, 20, 20].map((points, index) => (
+              <span className="finish-score-bonus" key={index}>{points}</span>
+            ))}
+          </div>
+        </aside>
+      )}
       {showCountdown && (
         <button
           type="button"
