@@ -1,6 +1,6 @@
 import McArrow from './McArrow.jsx'
 
-export default function QuestionPanel({ question, isMc, isScoreBarVisible, onToggleScoreBar }) {
+export default function QuestionPanel({ question, isMc, isScoreBarVisible, onToggleScoreBar, onNextRound, isRoundTwo }) {
   return (
     <div className="frame question-panel">
       <div className="question-panel-head">
@@ -20,9 +20,9 @@ export default function QuestionPanel({ question, isMc, isScoreBarVisible, onTog
         </button>
       </div>
       <p className="question-panel-text">{question}</p>
-      {isMc && (
+      {isMc && !isRoundTwo && (
         <div className="question-panel-footer">
-          <McArrow />
+          <McArrow onClick={onNextRound} />
         </div>
       )}
     </div>
