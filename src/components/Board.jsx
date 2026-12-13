@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { INITIAL_CANDIDATES, QUESTION, TIMER } from '../data/candidates.js'
+import { INITIAL_CANDIDATES, QUESTIONS, TIMER } from '../data/candidates.js'
 import CandidateTile from './CandidateTile.jsx'
 import MainStage from './MainStage.jsx'
 import QuestionPanel from './QuestionPanel.jsx'
@@ -12,6 +12,8 @@ export default function Board({ role, onLogout }) {
   const [candidates, setCandidates] = useState(INITIAL_CANDIDATES)
   const [answeringId, setAnsweringId] = useState(null)
   const [isScoreBarVisible, setIsScoreBarVisible] = useState(true)
+  const [questionIndex, setQuestionIndex] = useState(0)
+  const currentQuestion = QUESTIONS[questionIndex]
 
   const answering = candidates.find((item) => item.id === answeringId) || null
 
@@ -25,6 +27,12 @@ export default function Board({ role, onLogout }) {
     setCandidates((list) =>
       list.map((item) => (item.id === id ? { ...item, score: item.score + 5 } : item)),
     )
+  }
+
+  const goToNextQuestion = () => {
+    if (!isMc) return
+    setQuestionIndex((index) => (index + 1) % QUESTIONS.length)
+    setAnsweringId(null)
   }
 
   const reset = () => {
@@ -69,7 +77,8 @@ export default function Board({ role, onLogout }) {
             <MainStage candidate={answering} />
             {isScoreBarVisible && <ScoreQuestionBar
               candidates={candidates}
-              question={QUESTION}
+              question={currentQuestion.text}
+              onNextQuestion={goToNextQuestion}
               timer={TIMER}
               answering={answering}
               isMc={isMc}
@@ -88,7 +97,7 @@ export default function Board({ role, onLogout }) {
             />
           )}
           <QuestionPanel
-            question={QUESTION}
+            question={currentQuestion.text}
             isMc={isMc}
             isScoreBarVisible={isScoreBarVisible}
             onToggleScoreBar={() => setIsScoreBarVisible((visible) => !visible)}
