@@ -316,11 +316,12 @@
 .score-bar {
   --score-cut: 34px;
   position: absolute;
-  top: 66.666%;
+  top: auto;
+  bottom: 0;
   left: 0;
   right: 0;
   width: 100%;
-  transform: translateY(-50%);
+  transform: none;
   z-index: 10;
   isolation: isolate;
   overflow: visible;
