@@ -218,6 +218,8 @@
   flex: 1;
   min-height: 230px;
   display: flex;
+  overflow: visible;
+  z-index: 1;
 }
 
 .main-stage {
@@ -313,7 +315,13 @@
 /* ---------- frame 8: blue score bar ---------- */
 .score-bar {
   --score-cut: 34px;
-  position: relative;
+  position: absolute;
+  top: 66.666%;
+  left: 0;
+  right: 0;
+  width: 100%;
+  transform: translateY(-50%);
+  z-index: 10;
   isolation: isolate;
   overflow: visible;
   padding: 10px 3.2% 12px;
