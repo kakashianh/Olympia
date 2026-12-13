@@ -5,14 +5,21 @@ const CLUE_ROWS = [
   { id: 4, count: 7, color: 'blue' },
 ]
 
+const CLUE_ANSWERS = {
+  1: ['s', 'a', 'o', 'a'],
+  2: ['s', 'a', 'o', 'b'],
+  3: ['s', 'a', 'o', 'a', 'b', 'c', 'd'],
+  4: ['s', 'a', 'o', 'b', 'c', 'd', 'e'],
+}
+
 import { useState } from 'react'
 
 export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật' }) {
   const [revealedCells, setRevealedCells] = useState([])
-  const [clueOneStage, setClueOneStage] = useState(0)
-  const handleClueOneCircleClick = () => {
-    if (!isMc || clueOneStage >= 2) return
-    setClueOneStage((stage) => stage + 1)
+  const [clueStages, setClueStages] = useState({ 1: 0, 2: 0, 3: 0, 4: 0 })
+  const handleClueCircleClick = (rowId) => {
+    if (!isMc || clueStages[rowId] >= 2) return
+    setClueStages((stages) => ({ ...stages, [rowId]: Math.min((stages[rowId] || 0) + 1, 2) }))
   }
   const revealCell = (number) => {
     if (!isMc) return
@@ -55,24 +62,24 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
             {CLUE_ROWS.map((row) => (
               <div className="obstacle-row" key={row.id}>
                 {Array.from({ length: row.count }, (_, index) => {
-                  const isAnswerCircle = row.id === 1 && row.color === 'blue'
-                  const letters = ['s', 'a', 'o', 'a']
+                  const letters = CLUE_ANSWERS[row.id]
+                  const stage = clueStages[row.id]
                   return (
                     <span
-                      className={['obstacle-circle', row.color, isAnswerCircle && clueOneStage === 2 ? 'is-brown' : '', isAnswerCircle && clueOneStage === 1 ? 'has-letter' : ''].filter(Boolean).join(' ')}
+                      className={['obstacle-circle', row.color, stage === 2 ? 'is-brown' : '', stage === 1 ? 'has-letter' : ''].filter(Boolean).join(' ')}
                       key={index}
-                      onClick={isAnswerCircle && isMc ? handleClueOneCircleClick : undefined}
-                      role={isAnswerCircle && isMc ? 'button' : undefined}
-                      tabIndex={isAnswerCircle && isMc && clueOneStage < 2 ? 0 : undefined}
-                      onKeyDown={isAnswerCircle && isMc ? (event) => {
+                      onClick={isMc ? () => handleClueCircleClick(row.id) : undefined}
+                      role={isMc ? 'button' : undefined}
+                      tabIndex={isMc && stage < 2 ? 0 : undefined}
+                      onKeyDown={isMc ? (event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
                           event.preventDefault()
-                          handleClueOneCircleClick()
+                          handleClueCircleClick(row.id)
                         }
                       } : undefined}
-                      aria-label={isAnswerCircle ? (clueOneStage === 0 ? 'Mở đáp án câu 1' : clueOneStage === 1 ? 'Chuyển các ô đáp án sang màu nâu' : 'Đáp án ' + letters[index]) : undefined}
+                      aria-label={stage === 0 ? `Mở đáp án câu ${row.id}` : stage === 1 ? `Chuyển các ô đáp án câu ${row.id} sang màu nâu` : `Đáp án ${letters[index]}`}
                     >
-                      {isAnswerCircle && clueOneStage === 1 ? letters[index] : ''}
+                      {stage === 1 ? letters[index] : ''}
                     </span>
                   )
                 })}
