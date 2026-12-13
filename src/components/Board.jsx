@@ -90,17 +90,18 @@ export default function Board({ role, onLogout }) {
           </div>
 
           <div className={`stage-wrap${gameRound === 3 ? ' round-three' : gameRound > 1 ? ' round-two' : ''}`}>
-            {gameRound === 1 ? (
+            {gameRound === 1 || gameRound === 4 ? (
               <>
                 <MainStage candidate={answering} />
                 {isScoreBarVisible && <ScoreQuestionBar
-              candidates={candidates}
-              question={currentQuestion.text}
-              onNextQuestion={goToNextQuestion}
-              timer={TIMER}
-              answering={answering}
-              isMc={isMc}
+                  candidates={candidates}
+                  question={currentQuestion.text}
+                  onNextQuestion={goToNextQuestion}
+                  timer={TIMER}
+                  answering={answering}
+                  isMc={isMc}
                   onScoreClick={addScore}
+                  roundFour={gameRound === 4}
                 />}
               </>
             ) : (
