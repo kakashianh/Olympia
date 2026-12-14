@@ -134,8 +134,8 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
           className={`round-two-clue-timer${countdownToken ? " is-running" : ""}`}
           onClick={onStartCountdown}
           disabled={!isMc}
-          aria-label="Bắt đầu lại đồng hồ đếm ngược 30 giây"
-          title="Nhấn để đếm lại từ đầu"
+          aria-label="Bắt đầu lại đồng hồ đếm ngược 15 giây"
+          title="Nhấn để đếm lại từ đầu (15 giây)"
         >
           <span key={countdownToken} />
         </button>
