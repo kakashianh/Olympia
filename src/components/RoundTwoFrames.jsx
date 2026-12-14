@@ -86,9 +86,8 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
       <>
         <audio
           ref={countdownAudioRef}
-          preload="auto"
+          preload="none"
           src="/boDem30s.mp3"
-          onError={playFallbackCountdown}
         />
         <div className="round-three-score-bar">
           <section className="frame round-three-question">
