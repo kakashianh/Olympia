@@ -31,22 +31,36 @@ export default function Board({ role, candidateId, onLogout }) {
   })
   const [realtimeStatus, setRealtimeStatus] = useState('CONNECTING')
   const [audioOutputEnabled, setAudioOutputEnabled] = useState(false)
+  const [isRoundOneMusicOn, setIsRoundOneMusicOn] = useState(false)
   const audioElementsRef = useRef(new Map())
-  const countdownAudioRef = useRef(null)
+  const musicAudioRefs = useRef({})
   const channelRef = useRef(null)
   const roomCode = new URLSearchParams(window.location.search).get('room') || 'olympia-live'
   const peerId = isMc ? 'mc' : `candidate-${candidateId}`
   const { getStream: getCameraStream, remoteStreams, status: cameraStatus, micEnabled, toggleMic, cameraEnabled, toggleCamera } = useCameraRoom({ roomId: roomCode, peerId })
 
-  const playCountdownSound = () => {
-    const audio = countdownAudioRef.current
+  const playAudio = (key, loop = false) => {
+    const audio = musicAudioRefs.current[key]
     if (!audio) return
     audio.pause()
     audio.currentTime = 0
+    audio.loop = loop
     const playback = audio.play()
     if (playback && typeof playback.catch === 'function') {
-      playback.catch((error) => console.warn('[Olympia] Không thể phát âm thanh đếm ngược:', error))
+      playback.catch((error) => console.warn('[Olympia] Không thể phát âm thanh:', error))
     }
+  }
+
+  const stopAudio = (key) => {
+    const audio = musicAudioRefs.current[key]
+    if (!audio) return
+    audio.pause()
+    audio.currentTime = 0
+  }
+
+  const playCountdownSound = (round) => {
+    if (round === 4) playAudio('roundFourCountdown')
+    if (round === 2) playAudio('roundTwoCountdown')
   }
 
   useEffect(() => {
@@ -77,16 +91,24 @@ export default function Board({ role, candidateId, onLogout }) {
         setGameRound(nextRound)
         setShowWinner(Boolean(payload?.showWinner))
         setAnsweringId(null)
+        if (nextRound === 4 && payload?.showWinner) playAudio('award', true)
+        else stopAudio('award')
       })
       .on('broadcast', { event: 'countdown_started' }, ({ payload }) => {
         const token = Number(payload?.token)
         if (Number.isFinite(token)) {
           setCountdownToken(token)
-          playCountdownSound()
+          playCountdownSound(Number(payload?.round))
         }
       })
       .on('broadcast', { event: 'countdown_reset' }, () => {
         setCountdownToken(0)
+      })
+      .on('broadcast', { event: 'round_one_music_changed' }, ({ payload }) => {
+        const enabled = Boolean(payload?.enabled)
+        setIsRoundOneMusicOn(enabled)
+        if (enabled) playAudio('roundOneMusic', true)
+        else stopAudio('roundOneMusic')
       })
       .on('broadcast', { event: 'answering_changed' }, ({ payload }) => {
         const id = payload?.candidateId
@@ -256,6 +278,7 @@ export default function Board({ role, candidateId, onLogout }) {
     setGameRound(nextRound)
     setAnsweringId(null)
     setShowWinner(false)
+    stopAudio('award')
     broadcast('round_changed', { round: nextRound, showWinner: false })
   }
 
@@ -270,14 +293,24 @@ export default function Board({ role, candidateId, onLogout }) {
     if (!isMc) return
     const token = Date.now()
     setCountdownToken(token)
-    playCountdownSound()
-    broadcast('countdown_started', { token })
+    playCountdownSound(gameRound)
+    broadcast('countdown_started', { token, round: gameRound })
   }
 
   const announceWinner = () => {
     if (!isMc) return
     setShowWinner(true)
+    playAudio('award', true)
     broadcast('round_changed', { round: 4, showWinner: true })
+  }
+
+  const toggleRoundOneMusic = () => {
+    if (!isMc || gameRound !== 1) return
+    const enabled = !isRoundOneMusicOn
+    setIsRoundOneMusicOn(enabled)
+    if (enabled) playAudio('roundOneMusic', true)
+    else stopAudio('roundOneMusic')
+    broadcast('round_one_music_changed', { enabled })
   }
 
   const reset = () => {
@@ -320,8 +353,23 @@ export default function Board({ role, candidateId, onLogout }) {
       </header>
 
       <audio
-        ref={countdownAudioRef}
-        src={`${import.meta.env.BASE_URL}boDem30s.mp3`}
+        ref={(element) => { musicAudioRefs.current.award = element }}
+        src={`${import.meta.env.BASE_URL}Trao_giải_thưởng.mp3`}
+        preload="auto"
+      />
+      <audio
+        ref={(element) => { musicAudioRefs.current.roundFourCountdown = element }}
+        src={`${import.meta.env.BASE_URL}VĐ_30s.mp3`}
+        preload="auto"
+      />
+      <audio
+        ref={(element) => { musicAudioRefs.current.roundTwoCountdown = element }}
+        src={`${import.meta.env.BASE_URL}boDem15s.mp3`}
+        preload="auto"
+      />
+      <audio
+        ref={(element) => { musicAudioRefs.current.roundOneMusic = element }}
+        src={`${import.meta.env.BASE_URL}KĐ_60s_left.mp3`}
         preload="auto"
       />
       <div className="remote-audio-host" aria-hidden="true">
@@ -433,6 +481,9 @@ export default function Board({ role, candidateId, onLogout }) {
             isAnswerVisible={isAnswerVisible}
             onToggleAnswer={toggleAnswerFrame}
             showAnswerToggle={gameRound === 2 || gameRound === 3}
+            showMusicToggle={gameRound === 1 && isMc}
+            isRoundOneMusicOn={isRoundOneMusicOn}
+            onToggleRoundOneMusic={toggleRoundOneMusic}
           />
           <McPanel stream={getCameraStream('mc')} />
         </aside>
