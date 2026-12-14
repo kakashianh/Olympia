@@ -29,8 +29,9 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
 
   if (round === 3) {
     return (
-      <div className="round-three-score-bar">
-        <section className="frame round-three-question">
+      <>
+        <div className="round-three-score-bar">
+          <section className="frame round-three-question">
           <h2>{roundTitle.toUpperCase()}</h2>
           <p>{question}</p>
           <button
@@ -43,8 +44,10 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
           >
             <span key={countdownToken} />
           </button>
-        </section>
-      </div>
+          </section>
+        </div>
+        <div className="round-three-bottom-bar" aria-label="Khu vực nội dung bổ sung vòng Tăng tốc" />
+      </>
     )
   }
 
