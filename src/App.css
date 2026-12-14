@@ -1376,12 +1376,12 @@
   z-index: 3;
   right: 0;
   bottom: 0;
-  width: 36%;
-  height: 44%;
+  width: 18%;
+  height: 22%;
   min-width: 0;
-  min-height: 180px;
+  min-height: 90px;
   flex: none;
-  padding: 12px;
+  padding: 6px;
   border: 1px solid #d9a84d;
   border-radius: 6px 0 6px 0;
   background: linear-gradient(145deg, rgba(7, 26, 53, 0.98), rgba(10, 48, 91, 0.98));
@@ -1389,7 +1389,7 @@
 }
 
 .stage-wrap.round-three > .main-stage .stage-avatar {
-  width: min(58%, 170px);
+  width: min(58%, 85px);
 }
 
 .stage-wrap.round-three .round-next-control {
@@ -1413,14 +1413,14 @@
   }
 
   .stage-wrap.round-three > .main-stage {
-    width: 42%;
-    height: 40%;
-    min-height: 145px;
-    padding: 7px;
+    width: 21%;
+    height: 20%;
+    min-height: 72px;
+    padding: 4px;
   }
 
   .stage-wrap.round-three > .main-stage .stage-avatar {
-    width: min(62%, 112px);
+    width: min(62%, 56px);
   }
 
   .round-three-timer {
