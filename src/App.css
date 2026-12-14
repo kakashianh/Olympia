@@ -1873,8 +1873,8 @@
   color: #f4f8ff;
   background: transparent;
   border: 0;
-  clip-path: none;
-  filter: drop-shadow(0 3px 3px rgba(0,0,0,.35));
+  clip-path: polygon(3% 0, 96% 0, 100% 50%, 96% 100%, 3% 100%, 0 50%);
+  filter: none;
   text-shadow: 0 1px 3px rgba(0,0,0,.7);
 }
 .answer-row::before,
