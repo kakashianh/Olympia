@@ -1265,14 +1265,7 @@
 
 
 /* ---------- round 3: Tăng tốc ---------- */
-.stage-wrap.round-three {
-  position: relative;
-  display: block;
-  min-height: 480px;
-  border-radius: 12px;
-  overflow: visible;
-  background: linear-gradient(135deg, #061b3b 0%, #0b3970 55%, #08264d 100%);
-}
+/* Vòng 3 dùng chung khung round-two; chỉ gắn style riêng lên MainStage. */
 
 .round-three-score-bar {
   position: absolute;
@@ -1371,7 +1364,7 @@
 
 /* Main Stage nổi chồng lên góc phải dưới của khung câu hỏi.
    Đáy Main Stage trùng cao độ với thanh đỏ. */
-.stage-wrap.round-three > .main-stage {
+.stage-wrap.round-two > .round-three-main-stage {
   position: absolute;
   z-index: 3;
   right: 0;
@@ -1388,21 +1381,17 @@
   box-shadow: 0 0 0 2px rgba(5, 18, 40, 0.72), 0 8px 22px rgba(0, 0, 0, 0.4);
 }
 
-.stage-wrap.round-three > .main-stage .stage-avatar {
+.stage-wrap.round-two > .round-three-main-stage .stage-avatar {
   width: min(58%, 85px);
 }
 
-.stage-wrap.round-three .round-next-control {
+.stage-wrap.round-two .round-next-control {
   top: 12px;
   right: 12px;
   bottom: auto;
 }
 
 @media (max-width: 700px) {
-  .stage-wrap.round-three {
-    min-height: 390px;
-  }
-
   .round-three-question {
     padding: 14px 14px 28px;
   }
@@ -1412,14 +1401,14 @@
     font-size: clamp(15px, 3.5vw, 21px);
   }
 
-  .stage-wrap.round-three > .main-stage {
+  .stage-wrap.round-two > .round-three-main-stage {
     width: 21%;
     height: 20%;
     min-height: 72px;
     padding: 4px;
   }
 
-  .stage-wrap.round-three > .main-stage .stage-avatar {
+  .stage-wrap.round-two > .round-three-main-stage .stage-avatar {
     width: min(62%, 56px);
   }
 
