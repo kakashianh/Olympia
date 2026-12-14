@@ -165,10 +165,44 @@ export default function useCameraRoom({ roomId, peerId }) {
     setMicEnabled(nextEnabled)
   }, [micEnabled])
 
-  const toggleCamera = useCallback(() => {
-    const nextEnabled = !cameraEnabled
-    local.current?.getVideoTracks().forEach((track) => { track.enabled = nextEnabled })
-    setCameraEnabled(nextEnabled)
+  const toggleCamera = useCallback(async () => {
+    if (cameraEnabled) {
+      // Release the physical camera device, not merely mute its video track.
+      const tracks = local.current?.getVideoTracks() || []
+      for (const track of tracks) {
+        const senderJobs = [...peers.current.values()].flatMap((pc) =>
+          pc.getSenders()
+            .filter((sender) => sender.track?.kind === 'video')
+            .map((sender) => sender.replaceTrack(null))
+        )
+        await Promise.allSettled(senderJobs)
+        local.current?.removeTrack(track)
+        track.stop()
+      }
+      setLocalStream(local.current ? new MediaStream(local.current.getTracks()) : null)
+      setCameraEnabled(false)
+      return
+    }
+
+    try {
+      const cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 20, max: 24 } },
+        audio: false,
+      })
+      const newTrack = cameraStream.getVideoTracks()[0]
+      if (!newTrack) return
+      local.current?.addTrack(newTrack)
+      const senderJobs = [...peers.current.values()].map(async (pc) => {
+        const videoSender = pc.getSenders().find((sender) => sender.track?.kind === 'video' || sender.track === null)
+        if (videoSender) await videoSender.replaceTrack(newTrack)
+        else pc.addTrack(newTrack, local.current)
+      })
+      await Promise.allSettled(senderJobs)
+      setLocalStream(local.current ? new MediaStream(local.current.getTracks()) : cameraStream)
+      setCameraEnabled(true)
+    } catch (error) {
+      console.error('[Olympia Camera] Could not restart camera:', error)
+    }
   }, [cameraEnabled])
 
   const getStream = useCallback((id) => id === peerId ? localStream : remoteStreams[id] || null, [peerId, localStream, remoteStreams])
