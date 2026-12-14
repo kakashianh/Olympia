@@ -1979,3 +1979,140 @@
   .answer-score { font-size: clamp(12px, 2.8vw, 17px); }
 }
                
+
+
+/* ---------- tinh chỉnh theo yêu cầu giao diện ---------- */
+/* Riêng đồng hồ vòng 2: rút ngắn từ 30 giây xuống 15 giây. */
+.round-two-clue-timer.is-running span {
+  animation: round-two-clue-countdown-15s 15s linear forwards;
+}
+@keyframes round-two-clue-countdown-15s {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Mũi tên MC neo theo góc phải dưới của chính khung MC. */
+.mc-panel {
+  position: relative;
+  padding-bottom: 58px;
+}
+.mc-panel > .mc-arrow {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  z-index: 5;
+  width: 58px;
+  height: 48px;
+  justify-content: center;
+  gap: 1px;
+  pointer-events: auto;
+}
+.mc-panel > .mc-arrow .mc-arrow-text {
+  font-size: 9px;
+}
+.mc-panel > .mc-arrow svg {
+  width: 38px;
+  height: 38px;
+}
+
+/* Nhóm nút đầu bảng: chuông nằm cách các nút còn lại 3px. */
+.question-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+.question-bell-toggle {
+  width: 30px;
+  height: 26px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid rgba(120, 200, 255, 0.38);
+  border-radius: 5px;
+  color: #d8efff;
+  background: rgba(4, 25, 58, 0.72);
+  cursor: pointer;
+}
+.question-bell-toggle svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.question-bell-toggle.is-active {
+  color: #ffe08a;
+  border-color: #e6bd61;
+  background: rgba(115, 78, 14, 0.35);
+}
+
+/* Ô nhập câu trả lời luôn nằm sát đáy bảng điều khiển của thí sinh. */
+.candidate-answer-composer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.candidate-answer-composer input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  box-sizing: border-box;
+  padding: 0 11px;
+  border: 1px solid rgba(112, 196, 255, 0.55);
+  border-radius: 7px;
+  outline: none;
+  color: #f3f9ff;
+  background: rgba(3, 19, 45, 0.78);
+  font: inherit;
+  font-size: 12px;
+}
+.candidate-answer-composer input::placeholder {
+  color: #9db6d2;
+}
+.candidate-answer-composer input:focus {
+  border-color: #65d5ff;
+  box-shadow: 0 0 0 2px rgba(75, 190, 255, 0.15);
+}
+.candidate-answer-composer > button {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border: 1px solid #39bfff;
+  border-radius: 7px;
+  color: #fff;
+  background: linear-gradient(145deg, #087fc9, #06458f);
+  cursor: pointer;
+}
+.candidate-answer-composer > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.candidate-answer-composer > button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.candidate-answer-notice {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 42px;
+  color: #b9e9ff;
+  font-size: 10px;
+  line-height: 1.35;
+}
