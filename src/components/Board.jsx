@@ -9,12 +9,14 @@ import ControlPanel from './ControlPanel.jsx'
 import ScoreQuestionBar from './ScoreQuestionBar.jsx'
 import RoundTwoFrames from './RoundTwoFrames.jsx'
 import McArrow from './McArrow.jsx'
+import AnswerFrame from './AnswerFrame.jsx'
 import useCameraRoom from '../hooks/useCameraRoom.js'
 
 export default function Board({ role, candidateId, onLogout }) {
   const isMc = role === 'mc'
   const [candidates, setCandidates] = useState(INITIAL_CANDIDATES)
   const [answeringId, setAnsweringId] = useState(null)
+  const [isAnswerVisible, setIsAnswerVisible] = useState(false)
   const [isScoreBarVisible, setIsScoreBarVisible] = useState(true)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [gameRound, setGameRound] = useState(1)
@@ -71,6 +73,9 @@ export default function Board({ role, candidateId, onLogout }) {
       .on('broadcast', { event: 'answering_changed' }, ({ payload }) => {
         const id = payload?.candidateId
         setAnsweringId(id === null ? null : (INITIAL_CANDIDATES.some((candidate) => candidate.id === id) ? id : null))
+      })
+      .on('broadcast', { event: 'answer_visibility_changed' }, ({ payload }) => {
+        setIsAnswerVisible(Boolean(payload?.visible))
       })
       .on('broadcast', { event: 'round_two_state' }, ({ payload }) => {
         if (payload?.action === 'reveal_cell') {
@@ -151,6 +156,13 @@ export default function Board({ role, candidateId, onLogout }) {
 
   const answering = candidates.find((item) => item.id === answeringId) || null
   const winner = candidates.reduce((best, item) => (!best || item.score > best.score ? item : best), null)
+
+  const toggleAnswerFrame = () => {
+    if (!isMc) return
+    const visible = !isAnswerVisible
+    setIsAnswerVisible(visible)
+    broadcast('answer_visibility_changed', { visible })
+  }
 
   const selectCandidate = (id) => {
     if (!isMc) return
@@ -362,6 +374,7 @@ export default function Board({ role, candidateId, onLogout }) {
                 {isMc && <div className="round-next-control"><span>VÒNG {gameRound}: {ROUND_NAMES[gameRound - 1]}</span><McArrow onClick={goToNextRound} nextRound={ROUND_NAMES[gameRound % 4]} /></div>}
               </>
             )}
+            <AnswerFrame visible={isAnswerVisible} />
           </div>
         </section>
 
