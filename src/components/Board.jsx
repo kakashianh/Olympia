@@ -269,8 +269,8 @@ export default function Board({ role, candidateId, onLogout }) {
           <span className={`camera-status ${cameraStatus === 'connected' ? 'is-connected' : ''}`} title={`Camera: ${cameraStatus}`}>
             {cameraStatus === 'connected' ? 'Camera LAN sẵn sàng' : cameraStatus === 'permission-denied' ? 'Chưa cấp quyền camera' : cameraStatus === 'room-full' ? 'Phòng đã đủ 5 máy' : cameraStatus === 'camera-error' ? 'Không mở được camera' : cameraStatus === 'offline' ? 'Mất kết nối camera' : cameraStatus === 'error' ? 'Lỗi kết nối LAN hoặc trùng vị trí' : cameraStatus === 'signaling' ? 'Đang ghép camera…' : 'Đang mở camera…'}
           </span>
-          <button type="button" className="audio-control-btn" onClick={() => setAudioOutputEnabled(true)} disabled={audioOutputEnabled}>
-            {audioOutputEnabled ? 'Đã bật loa' : 'Bật loa'}
+          <button type="button" className="audio-control-btn" onClick={() => setAudioOutputEnabled((enabled) => !enabled)}>
+            {audioOutputEnabled ? 'Tắt loa' : 'Bật loa'}
           </button>
           <button type="button" className="audio-control-btn" onClick={toggleMic}>
             {micEnabled ? 'Tắt mic' : 'Bật mic'}
