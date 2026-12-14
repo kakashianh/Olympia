@@ -27,13 +27,56 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
     onRevealCell?.(number)
   }
   const countdownAudioRef = useRef(null)
+  const audioContextRef = useRef(null)
+  const fallbackStartedRef = useRef(false)
+
+  const playFallbackCountdown = async () => {
+    if (fallbackStartedRef.current) return
+    fallbackStartedRef.current = true
+
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext
+      if (!AudioContextClass) throw new Error('Trình duyệt không hỗ trợ Web Audio API')
+
+      const context = audioContextRef.current || new AudioContextClass()
+      audioContextRef.current = context
+      if (context.state === 'suspended') await context.resume()
+
+      const startAt = context.currentTime + 0.08
+      for (let second = 0; second < 30; second += 1) {
+        const oscillator = context.createOscillator()
+        const gain = context.createGain()
+        const tickAt = startAt + second
+        const isFinalTick = second === 29
+
+        oscillator.type = 'sine'
+        oscillator.frequency.setValueAtTime(isFinalTick ? 1320 : 880, tickAt)
+        gain.gain.setValueAtTime(0.0001, tickAt)
+        gain.gain.exponentialRampToValueAtTime(0.16, tickAt + 0.012)
+        gain.gain.exponentialRampToValueAtTime(0.0001, tickAt + (isFinalTick ? 0.42 : 0.09))
+        oscillator.connect(gain)
+        gain.connect(context.destination)
+        oscillator.start(tickAt)
+        oscillator.stop(tickAt + (isFinalTick ? 0.45 : 0.1))
+      }
+      console.warn('[Olympia] Không tải được MP3 gốc; đã phát âm báo đếm ngược thay thế.')
+    } catch (error) {
+      console.error('[Olympia] Không thể phát cả âm thanh dự phòng:', error)
+    }
+  }
+
   const startRoundThreeCountdown = () => {
     if (!isMc) return
+    fallbackStartedRef.current = false
+
     const audio = countdownAudioRef.current
     if (audio) {
       audio.pause()
-      audio.currentTime = 0
-      audio.play().catch((error) => console.warn('[Olympia] Không thể phát âm thanh đếm ngược:', error))
+      try { audio.currentTime = 0 } catch {}
+      const playPromise = audio.play()
+      if (playPromise?.catch) playPromise.catch(playFallbackCountdown)
+    } else {
+      playFallbackCountdown()
     }
     onStartCountdown?.()
   }
@@ -45,6 +88,7 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
           ref={countdownAudioRef}
           preload="auto"
           src="https://static.wikia.nocookie.net/duong-len-dinh-olympia/images/c/c8/TT_30s_left_O22.mp3/revision/latest?cb=20230724145410&path-prefix=vi"
+          onError={playFallbackCountdown}
         />
         <div className="round-three-score-bar">
           <section className="frame round-three-question">
