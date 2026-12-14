@@ -1,6 +1,6 @@
 import McArrow from './McArrow.jsx'
 
-export default function QuestionPanel({ question, isMc, isScoreBarVisible, onToggleScoreBar, onNextRound, isRoundTwo, isAnswerVisible, onToggleAnswer, showAnswerToggle }) {
+export default function QuestionPanel({ question, isMc, isScoreBarVisible, onToggleScoreBar, onNextRound, isRoundTwo, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic }) {
   return (
     <div className="frame question-panel">
       <div className="question-panel-head">
@@ -18,6 +18,18 @@ export default function QuestionPanel({ question, isMc, isScoreBarVisible, onTog
             <circle cx="12" cy="12" r="3" />
           </svg>
         </button>
+        {showMusicToggle && (
+          <button
+            type="button"
+            className={`score-visibility-toggle round-one-music-toggle${isRoundOneMusicOn ? ' is-visible' : ''}`}
+            onClick={onToggleRoundOneMusic}
+            aria-label={isRoundOneMusicOn ? 'Tắt nhạc khởi động' : 'Bật nhạc khởi động'}
+            aria-pressed={isRoundOneMusicOn}
+            title={isRoundOneMusicOn ? 'Tắt nhạc khởi động' : 'Bật nhạc khởi động'}
+          >
+            <span aria-hidden="true">♫</span>
+          </button>
+        )}
       </div>
       <p className="question-panel-text">{question}</p>
       {isMc && !isRoundTwo && (
