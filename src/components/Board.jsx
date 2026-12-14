@@ -493,7 +493,7 @@ export default function Board({ role, candidateId, onLogout }) {
             isRoundOneMusicOn={isRoundOneMusicOn}
             onToggleRoundOneMusic={toggleRoundOneMusic}
           />
-          <McPanel stream={getCameraStream('mc')} />
+          <McPanel stream={getCameraStream('mc')} isMc={isMc} onNextRound={goToNextRound} nextRound={ROUND_NAMES[gameRound % 4]} />
         </aside>
       </div>
     </div>
