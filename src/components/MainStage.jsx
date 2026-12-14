@@ -5,7 +5,7 @@ export default function MainStage({ candidate, isWinner = false, stream, classNa
     <div className={`frame main-stage ${className}`.trim()}>
       <div className="stage-glow" aria-hidden="true" />
       <div className="stage-avatar">
-        <CameraFeed stream={stream} label={candidate?.name || 'Camera thí sinh'} />
+        <CameraFeed stream={stream} label={candidate?.name || 'Camera thí sinh'} showCrown={isWinner} />
       </div>
       <div className="stage-caption">
         {candidate ? (
