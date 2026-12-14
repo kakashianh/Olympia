@@ -85,6 +85,9 @@ export default function Board({ role, candidateId, onLogout }) {
           playCountdownSound()
         }
       })
+      .on('broadcast', { event: 'countdown_reset' }, () => {
+        setCountdownToken(0)
+      })
       .on('broadcast', { event: 'answering_changed' }, ({ payload }) => {
         const id = payload?.candidateId
         setAnsweringId(id === null ? null : (INITIAL_CANDIDATES.some((candidate) => candidate.id === id) ? id : null))
@@ -176,6 +179,10 @@ export default function Board({ role, candidateId, onLogout }) {
     if (!isMc) return
     const visible = !isAnswerVisible
     setIsAnswerVisible(visible)
+    if (!visible) {
+      setCountdownToken(0)
+      broadcast('countdown_reset', {})
+    }
     broadcast('answer_visibility_changed', { visible })
   }
 
