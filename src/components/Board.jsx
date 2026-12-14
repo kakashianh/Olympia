@@ -388,6 +388,8 @@ export default function Board({ role, candidateId, onLogout }) {
               answeringId={answeringId}
               onSelect={selectCandidate}
               onReset={reset}
+              isAnswerVisible={isAnswerVisible}
+              onToggleAnswer={toggleAnswerFrame}
             />
           )}
           <QuestionPanel
