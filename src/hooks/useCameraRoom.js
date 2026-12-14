@@ -5,6 +5,7 @@ const SIGNAL_URL = import.meta.env.VITE_LAN_SIGNALING_URL || `${window.location.
 export default function useCameraRoom({ roomId, peerId }) {
   const [localStream, setLocalStream] = useState(null)
   const [micEnabled, setMicEnabled] = useState(true)
+  const [cameraEnabled, setCameraEnabled] = useState(true)
   const [remoteStreams, setRemoteStreams] = useState({})
   const [status, setStatus] = useState('starting')
   const peers = useRef(new Map())
@@ -164,6 +165,12 @@ export default function useCameraRoom({ roomId, peerId }) {
     setMicEnabled(nextEnabled)
   }, [micEnabled])
 
+  const toggleCamera = useCallback(() => {
+    const nextEnabled = !cameraEnabled
+    local.current?.getVideoTracks().forEach((track) => { track.enabled = nextEnabled })
+    setCameraEnabled(nextEnabled)
+  }, [cameraEnabled])
+
   const getStream = useCallback((id) => id === peerId ? localStream : remoteStreams[id] || null, [peerId, localStream, remoteStreams])
-  return { localStream, remoteStreams, getStream, status, micEnabled, toggleMic }
+  return { localStream, remoteStreams, getStream, status, micEnabled, toggleMic, cameraEnabled, toggleCamera }
 }
