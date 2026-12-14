@@ -28,10 +28,20 @@ export default function Board({ role, candidateId, onLogout }) {
     4: { revealed: false, brown: false },
   })
   const [realtimeStatus, setRealtimeStatus] = useState('CONNECTING')
+  const [audioOutputEnabled, setAudioOutputEnabled] = useState(false)
+  const audioElementsRef = useRef(new Map())
   const channelRef = useRef(null)
   const roomCode = new URLSearchParams(window.location.search).get('room') || 'olympia-live'
   const peerId = isMc ? 'mc' : `candidate-${candidateId}`
-  const { getStream: getCameraStream, status: cameraStatus } = useCameraRoom({ roomId: roomCode, peerId })
+  const { getStream: getCameraStream, remoteStreams, status: cameraStatus, micEnabled, toggleMic } = useCameraRoom({ roomId: roomCode, peerId })
+
+  useEffect(() => {
+    for (const [id, element] of audioElementsRef.current) {
+      const stream = remoteStreams[id]
+      if (element.srcObject !== (stream || null)) element.srcObject = stream || null
+      if (audioOutputEnabled && stream) element.play().catch(() => {})
+    }
+  }, [remoteStreams, audioOutputEnabled])
 
   useEffect(() => {
     const channel = supabase
@@ -259,12 +269,36 @@ export default function Board({ role, candidateId, onLogout }) {
           <span className={`camera-status ${cameraStatus === 'connected' ? 'is-connected' : ''}`} title={`Camera: ${cameraStatus}`}>
             {cameraStatus === 'connected' ? 'Camera LAN sẵn sàng' : cameraStatus === 'permission-denied' ? 'Chưa cấp quyền camera' : cameraStatus === 'room-full' ? 'Phòng đã đủ 5 máy' : cameraStatus === 'camera-error' ? 'Không mở được camera' : cameraStatus === 'offline' ? 'Mất kết nối camera' : cameraStatus === 'error' ? 'Lỗi kết nối LAN hoặc trùng vị trí' : cameraStatus === 'signaling' ? 'Đang ghép camera…' : 'Đang mở camera…'}
           </span>
+          <button type="button" className="audio-control-btn" onClick={() => setAudioOutputEnabled(true)} disabled={audioOutputEnabled}>
+            {audioOutputEnabled ? 'Đã bật loa' : 'Bật loa'}
+          </button>
+          <button type="button" className="audio-control-btn" onClick={toggleMic}>
+            {micEnabled ? 'Tắt mic' : 'Bật mic'}
+          </button>
           <button type="button" className="logout-btn" onClick={onLogout}>
             Đổi vai trò
           </button>
         </div>
       </header>
 
+      <div className="remote-audio-host" aria-hidden="true">
+        {Object.entries(remoteStreams).map(([id, stream]) => (
+          <audio
+            key={id}
+            autoPlay
+            playsInline
+            ref={(element) => {
+              if (element) {
+                audioElementsRef.current.set(id, element)
+                element.srcObject = stream
+                if (audioOutputEnabled) element.play().catch(() => {})
+              } else {
+                audioElementsRef.current.delete(id)
+              }
+            }}
+          />
+        ))}
+      </div>
       <div className="board">
         <section className="col-left">
           <div className="candidates-row">
