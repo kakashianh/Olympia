@@ -32,10 +32,22 @@ export default function Board({ role, candidateId, onLogout }) {
   const [realtimeStatus, setRealtimeStatus] = useState('CONNECTING')
   const [audioOutputEnabled, setAudioOutputEnabled] = useState(false)
   const audioElementsRef = useRef(new Map())
+  const countdownAudioRef = useRef(null)
   const channelRef = useRef(null)
   const roomCode = new URLSearchParams(window.location.search).get('room') || 'olympia-live'
   const peerId = isMc ? 'mc' : `candidate-${candidateId}`
   const { getStream: getCameraStream, remoteStreams, status: cameraStatus, micEnabled, toggleMic, cameraEnabled, toggleCamera } = useCameraRoom({ roomId: roomCode, peerId })
+
+  const playCountdownSound = () => {
+    const audio = countdownAudioRef.current
+    if (!audio) return
+    audio.pause()
+    audio.currentTime = 0
+    const playback = audio.play()
+    if (playback && typeof playback.catch === 'function') {
+      playback.catch((error) => console.warn('[Olympia] Không thể phát âm thanh đếm ngược:', error))
+    }
+  }
 
   useEffect(() => {
     for (const [id, element] of audioElementsRef.current) {
@@ -68,7 +80,10 @@ export default function Board({ role, candidateId, onLogout }) {
       })
       .on('broadcast', { event: 'countdown_started' }, ({ payload }) => {
         const token = Number(payload?.token)
-        if (Number.isFinite(token)) setCountdownToken(token)
+        if (Number.isFinite(token)) {
+          setCountdownToken(token)
+          playCountdownSound()
+        }
       })
       .on('broadcast', { event: 'answering_changed' }, ({ payload }) => {
         const id = payload?.candidateId
@@ -248,6 +263,7 @@ export default function Board({ role, candidateId, onLogout }) {
     if (!isMc) return
     const token = Date.now()
     setCountdownToken(token)
+    playCountdownSound()
     broadcast('countdown_started', { token })
   }
 
@@ -296,6 +312,11 @@ export default function Board({ role, candidateId, onLogout }) {
         </div>
       </header>
 
+      <audio
+        ref={countdownAudioRef}
+        src={`${import.meta.env.BASE_URL}boDem30s.mp3`}
+        preload="auto"
+      />
       <div className="remote-audio-host" aria-hidden="true">
         {Object.entries(remoteStreams).map(([id, stream]) => (
           <audio
