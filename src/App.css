@@ -1328,7 +1328,7 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 64%;
+  width: 63.5%;
   height: 6px;
   padding: 0;
   overflow: hidden;
@@ -1413,7 +1413,7 @@
   }
 
   .round-three-timer {
-    width: 58%;
+    width: 74%;
   }
 }
 
