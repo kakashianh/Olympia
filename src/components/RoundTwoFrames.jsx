@@ -86,9 +86,8 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
       <>
         <audio
           ref={countdownAudioRef}
-          preload="auto"
-          src="https://static.wikia.nocookie.net/duong-len-dinh-olympia/images/c/c8/TT_30s_left_O22.mp3/revision/latest?cb=20230724145410&path-prefix=vi"
-          onError={playFallbackCountdown}
+          preload="none"
+          src="/boDem30s.mp3"
         />
         <div className="round-three-score-bar">
           <section className="frame round-three-question">
