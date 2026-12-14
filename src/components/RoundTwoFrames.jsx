@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useRef } from 'react'
 
 const CLUE_ROWS = [
   { id: 1, count: 4, color: 'blue' },
@@ -26,10 +26,26 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
     if (!isMc) return
     onRevealCell?.(number)
   }
+  const countdownAudioRef = useRef(null)
+  const startRoundThreeCountdown = () => {
+    if (!isMc) return
+    const audio = countdownAudioRef.current
+    if (audio) {
+      audio.pause()
+      audio.currentTime = 0
+      audio.play().catch((error) => console.warn('[Olympia] Không thể phát âm thanh đếm ngược:', error))
+    }
+    onStartCountdown?.()
+  }
 
   if (round === 3) {
     return (
       <>
+        <audio
+          ref={countdownAudioRef}
+          preload="auto"
+          src="https://static.wikia.nocookie.net/duong-len-dinh-olympia/images/c/c8/TT_30s_left_O22.mp3/revision/latest?cb=20230724145410&path-prefix=vi"
+        />
         <div className="round-three-score-bar">
           <section className="frame round-three-question">
           <h2>{roundTitle.toUpperCase()}</h2>
@@ -37,7 +53,7 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
           <button
             type="button"
             className={`round-three-timer${countdownToken ? ' is-running' : ''}`}
-            onClick={onStartCountdown}
+            onClick={startRoundThreeCountdown}
             disabled={!isMc}
             aria-label="Bắt đầu hoặc chạy lại đồng hồ đếm ngược 30 giây"
             title="Nhấn để bắt đầu hoặc đếm lại từ đầu"
