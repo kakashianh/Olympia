@@ -1720,8 +1720,8 @@
 
 /* Pháo hoa chúc mừng nhà vô địch ở màn hình công bố kết quả. */
 .champion-fireworks {
-  position: absolute;
-  z-index: 8;
+  position: fixed;
+  z-index: 9999;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
@@ -1766,28 +1766,28 @@
 
 .burst-one {
   --firework-color: #ffd76a;
-  top: 4%;
-  left: 10%;
+  left: 8vw;
+  top: 8vh;
 }
 
 .burst-two {
   --firework-color: #65e7ff;
-  top: 2%;
-  right: 10%;
+  left: 70vw;
+  top: 12vh;
   animation-delay: .45s;
 }
 
 .burst-three {
   --firework-color: #ff78bd;
-  bottom: -8%;
-  left: 35%;
+  left: 35vw;
+  top: 68vh;
   animation-delay: .9s;
 }
 
 .burst-four {
   --firework-color: #a8ff82;
-  top: 35%;
-  right: 30%;
+  left: 55vw;
+  top: 38vh;
   animation-delay: 1.35s;
 }
 
