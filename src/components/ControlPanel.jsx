@@ -1,4 +1,4 @@
-export default function ControlPanel({ candidates, answeringId, onSelect, onReset, isAnswerVisible, onToggleAnswer, showAnswerToggle }) {
+export default function ControlPanel({ candidates, answeringId, onSelect, onReset }) {
   return (
     <div className="frame control-panel">
       <div className="control-head">
@@ -22,12 +22,6 @@ export default function ControlPanel({ candidates, answeringId, onSelect, onRese
       </div>
 
       <p className="control-note">Bấm vào ô điểm trong khung xanh để cộng 5 điểm.</p>
-
-      {showAnswerToggle && (
-        <button type="button" className="control-answer-toggle" onClick={onToggleAnswer}>
-          {isAnswerVisible ? 'Ẩn câu trả lời' : 'Hiển thị câu trả lời'}
-        </button>
-      )}
 
       <button type="button" className="control-reset" onClick={onReset}>
         Đặt lại điểm
