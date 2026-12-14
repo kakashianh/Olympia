@@ -1328,7 +1328,7 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 63.5%;
+  width: 87.3%;
   height: 6px;
   padding: 0;
   overflow: hidden;
@@ -1978,3 +1978,4 @@
   .answer-name, .answer-value { font-size: clamp(11px, 2.5vw, 16px); padding: 0 3px; }
   .answer-score { font-size: clamp(12px, 2.8vw, 17px); }
 }
+               
