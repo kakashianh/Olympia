@@ -93,6 +93,10 @@ export default function Board({ role, candidateId, onLogout }) {
         setAnsweringId(null)
         if (nextRound === 4 && payload?.showWinner) playAudio('award', true)
         else stopAudio('award')
+        if (nextRound !== 1) {
+          setIsRoundOneMusicOn(false)
+          stopAudio('roundOneMusic')
+        }
       })
       .on('broadcast', { event: 'countdown_started' }, ({ payload }) => {
         const token = Number(payload?.token)
@@ -279,6 +283,10 @@ export default function Board({ role, candidateId, onLogout }) {
     setAnsweringId(null)
     setShowWinner(false)
     stopAudio('award')
+    if (nextRound !== 1) {
+      setIsRoundOneMusicOn(false)
+      stopAudio('roundOneMusic')
+    }
     broadcast('round_changed', { round: nextRound, showWinner: false })
   }
 
