@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 const VISION_WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm'
 const FACE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'
 
-export default function CameraFeed({ stream, label = 'Camera', className = '' }) {
+export default function CameraFeed({ stream, label = 'Camera', className = '', showCrown = false }) {
   const videoRef = useRef(null)
   const feedRef = useRef(null)
   const [crown, setCrown] = useState(null)
@@ -123,7 +123,7 @@ export default function CameraFeed({ stream, label = 'Camera', className = '' })
       {stream ? (
         <>
           <video ref={videoRef} autoPlay muted playsInline />
-          {crown && (
+          {showCrown && crown && (
             <img
               className="camera-face-crown"
               src={`${import.meta.env.BASE_URL}vong.png`}
