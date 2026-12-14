@@ -462,7 +462,7 @@ export default function Board({ role, candidateId, onLogout }) {
               <>
                 {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} />}
                 <MainStage candidate={answering} stream={getCameraStream(`candidate-${answering?.id}`)} className={gameRound === 3 ? 'round-three-main-stage' : '' } />
-                {isMc && <div className="round-next-control"><span>VÒNG {gameRound}: {ROUND_NAMES[gameRound - 1]}</span><McArrow onClick={goToNextRound} nextRound={ROUND_NAMES[gameRound % 4]} /></div>}
+
               </>
             )}
           </> 
