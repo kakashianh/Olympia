@@ -331,6 +331,10 @@ export default function Board({ role, candidateId, onLogout }) {
           </div>
 
           <div className={`stage-wrap${gameRound > 1 && gameRound < 4 ? ' round-two' : ''}`}>
+            {isAnswerVisible ? (
+              <AnswerFrame visible />
+            ) : (
+              <>
             {gameRound === 1 || gameRound === 4 ? (
               <>
                 <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} />
@@ -377,7 +381,8 @@ export default function Board({ role, candidateId, onLogout }) {
                 {isMc && <div className="round-next-control"><span>VÒNG {gameRound}: {ROUND_NAMES[gameRound - 1]}</span><McArrow onClick={goToNextRound} nextRound={ROUND_NAMES[gameRound % 4]} /></div>}
               </>
             )}
-            <AnswerFrame visible={isAnswerVisible} />
+          </> 
+            )}
           </div>
         </section>
 
