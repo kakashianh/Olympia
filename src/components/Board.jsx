@@ -33,7 +33,7 @@ export default function Board({ role, candidateId, onLogout }) {
   const channelRef = useRef(null)
   const roomCode = new URLSearchParams(window.location.search).get('room') || 'olympia-live'
   const peerId = isMc ? 'mc' : `candidate-${candidateId}`
-  const { getStream: getCameraStream, remoteStreams, status: cameraStatus, micEnabled, toggleMic } = useCameraRoom({ roomId: roomCode, peerId })
+  const { getStream: getCameraStream, remoteStreams, status: cameraStatus, micEnabled, toggleMic, cameraEnabled, toggleCamera } = useCameraRoom({ roomId: roomCode, peerId })
 
   useEffect(() => {
     for (const [id, element] of audioElementsRef.current) {
@@ -274,6 +274,9 @@ export default function Board({ role, candidateId, onLogout }) {
           </button>
           <button type="button" className="audio-control-btn" onClick={toggleMic}>
             {micEnabled ? 'Tắt mic' : 'Bật mic'}
+          </button>
+          <button type="button" className="audio-control-btn" onClick={toggleCamera}>
+            {cameraEnabled ? 'Tắt camera' : 'Bật camera'}
           </button>
           <button type="button" className="logout-btn" onClick={onLogout}>
             Đổi vai trò
