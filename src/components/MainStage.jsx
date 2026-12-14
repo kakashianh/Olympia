@@ -1,8 +1,8 @@
 import CameraFeed from './CameraFeed.jsx'
 
-export default function MainStage({ candidate, isWinner = false, stream }) {
+export default function MainStage({ candidate, isWinner = false, stream, className = '' }) {
   return (
-    <div className="frame main-stage">
+    <div className={`frame main-stage ${className}`.trim()}>
       <div className="stage-glow" aria-hidden="true" />
       <div className="stage-avatar">
         <CameraFeed stream={stream} label={candidate?.name || 'Camera thí sinh'} />
