@@ -126,7 +126,7 @@ export default function CameraFeed({ stream, label = 'Camera', className = '' })
           {crown && (
             <img
               className="camera-face-crown"
-              src="/vong.png"
+              src={`${import.meta.env.BASE_URL}vong.png`}
               alt=""
               aria-hidden="true"
               draggable="false"
