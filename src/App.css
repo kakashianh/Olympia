@@ -1682,3 +1682,31 @@
   display: block;
   position: relative;
 }
+
+
+/* ---------- WebRTC voice chat controls ---------- */
+.audio-control-btn {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--frame-strong);
+  color: #dff5ff;
+  background: rgba(20, 89, 145, 0.55);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.audio-control-btn:hover:not(:disabled) {
+  background: rgba(35, 133, 196, 0.72);
+}
+.audio-control-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.remote-audio-host {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}

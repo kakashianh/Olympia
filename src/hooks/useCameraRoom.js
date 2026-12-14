@@ -4,6 +4,7 @@ const SIGNAL_URL = import.meta.env.VITE_LAN_SIGNALING_URL || `${window.location.
 
 export default function useCameraRoom({ roomId, peerId }) {
   const [localStream, setLocalStream] = useState(null)
+  const [micEnabled, setMicEnabled] = useState(true)
   const [remoteStreams, setRemoteStreams] = useState({})
   const [status, setStatus] = useState('starting')
   const peers = useRef(new Map())
@@ -34,7 +35,12 @@ export default function useCameraRoom({ roomId, peerId }) {
 
     const connectPeer = (remoteId) => {
       if (!local.current || connections.has(remoteId) || remoteId === peerId) return
-      const pc = new RTCPeerConnection({ iceServers: [] })
+      const pc = new RTCPeerConnection({
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+        ],
+      })
       connections.set(remoteId, pc)
       local.current.getTracks().forEach((track) => pc.addTrack(track, local.current))
       pc.ontrack = (event) => {
@@ -94,7 +100,11 @@ export default function useCameraRoom({ roomId, peerId }) {
     const boot = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
           video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 20, max: 24 } },
         })
         if (!alive) {
@@ -148,6 +158,12 @@ export default function useCameraRoom({ roomId, peerId }) {
     }
   }, [roomId, peerId, send, closePeer])
 
+  const toggleMic = useCallback(() => {
+    const nextEnabled = !micEnabled
+    local.current?.getAudioTracks().forEach((track) => { track.enabled = nextEnabled })
+    setMicEnabled(nextEnabled)
+  }, [micEnabled])
+
   const getStream = useCallback((id) => id === peerId ? localStream : remoteStreams[id] || null, [peerId, localStream, remoteStreams])
-  return { localStream, remoteStreams, getStream, status }
+  return { localStream, remoteStreams, getStream, status, micEnabled, toggleMic }
 }
