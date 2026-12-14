@@ -319,6 +319,14 @@ export default function Board({ role, candidateId, onLogout }) {
             {gameRound === 1 || gameRound === 4 ? (
               <>
                 <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} />
+                {gameRound === 4 && showWinner && (
+                  <div className="champion-fireworks" aria-hidden="true">
+                    <span className="champion-firework burst-one" />
+                    <span className="champion-firework burst-two" />
+                    <span className="champion-firework burst-three" />
+                    <span className="champion-firework burst-four" />
+                  </div>
+                )}
                 {isScoreBarVisible && !(gameRound === 4 && showWinner) && <ScoreQuestionBar
                   key={gameRound}
                   candidates={candidates}
