@@ -395,6 +395,7 @@ export default function Board({ role, candidateId, onLogout }) {
               onReset={reset}
               isAnswerVisible={isAnswerVisible}
               onToggleAnswer={toggleAnswerFrame}
+              showAnswerToggle={gameRound === 2 || gameRound === 3}
             />
           )}
           <QuestionPanel
