@@ -321,10 +321,17 @@ export default function Board({ role, candidateId, onLogout }) {
                 <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} />
                 {gameRound === 4 && showWinner && (
                   <div className="champion-fireworks" aria-hidden="true">
-                    <span className="champion-firework burst-one" />
-                    <span className="champion-firework burst-two" />
-                    <span className="champion-firework burst-three" />
-                    <span className="champion-firework burst-four" />
+                    {['burst-one', 'burst-two', 'burst-three', 'burst-four'].map((burstClass) => (
+                      <span
+                        key={burstClass}
+                        className={`champion-firework ${burstClass}`}
+                        onAnimationIteration={(event) => {
+                          const firework = event.currentTarget;
+                          firework.style.left = `${5 + Math.random() * 78}vw`;
+                          firework.style.top = `${4 + Math.random() * 72}vh`;
+                        }}
+                      />
+                    ))}
                   </div>
                 )}
                 {isScoreBarVisible && !(gameRound === 4 && showWinner) && <ScoreQuestionBar
