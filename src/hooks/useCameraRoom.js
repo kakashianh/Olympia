@@ -35,7 +35,12 @@ export default function useCameraRoom({ roomId, peerId }) {
 
     const connectPeer = (remoteId) => {
       if (!local.current || connections.has(remoteId) || remoteId === peerId) return
-      const pc = new RTCPeerConnection({ iceServers: [] })
+      const pc = new RTCPeerConnection({
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+        ],
+      })
       connections.set(remoteId, pc)
       local.current.getTracks().forEach((track) => pc.addTrack(track, local.current))
       pc.ontrack = (event) => {
