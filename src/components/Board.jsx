@@ -393,9 +393,6 @@ export default function Board({ role, candidateId, onLogout }) {
               answeringId={answeringId}
               onSelect={selectCandidate}
               onReset={reset}
-              isAnswerVisible={isAnswerVisible}
-              onToggleAnswer={toggleAnswerFrame}
-              showAnswerToggle={gameRound === 2 || gameRound === 3}
             />
           )}
           <QuestionPanel
@@ -405,6 +402,9 @@ export default function Board({ role, candidateId, onLogout }) {
             onToggleScoreBar={toggleScoreBar}
             onNextRound={goToNextRound}
             isRoundTwo={gameRound > 1}
+            isAnswerVisible={isAnswerVisible}
+            onToggleAnswer={toggleAnswerFrame}
+            showAnswerToggle={gameRound === 2 || gameRound === 3}
           />
           <McPanel stream={getCameraStream('mc')} />
         </aside>
