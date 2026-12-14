@@ -85,7 +85,7 @@ export default function CameraFeed({ stream, label = 'Camera', className = '', s
                 const cropY = (renderedHeight - feedHeight) / 2
                 const centerX = (box.originX + box.width / 2) * scale - cropX
                 const headY = box.originY * scale - cropY - box.width * scale * 0.12
-                const iconSize = Math.max(25, Math.min(76, box.width * scale * 0.62))
+                const iconSize = Math.max(25, Math.min(76, box.width * scale * 0.62)) * 2
 
                 setCrown({
                   left: Math.max(0, Math.min(feedWidth, centerX)),
