@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
 export default function QuestionPanel({ question, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic }) {
-  const [bellActive, setBellActive] = useState(false)
   const [answerText, setAnswerText] = useState('')
   const [answerNotice, setAnswerNotice] = useState('')
 
@@ -16,19 +15,6 @@ export default function QuestionPanel({ question, isMc, isScoreBarVisible, onTog
       <div className="question-panel-head">
         <span className="panel-title">Bảng điều khiển câu hỏi</span>
         <div className="question-panel-actions">
-          <button
-            type="button"
-            className={`question-bell-toggle${bellActive ? ' is-active' : ''}`}
-            onClick={() => setBellActive((active) => !active)}
-            aria-label={bellActive ? 'Tắt chuông thông báo' : 'Bật chuông thông báo'}
-            aria-pressed={bellActive}
-            title={bellActive ? 'Tắt chuông thông báo' : 'Bật chuông thông báo'}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-              <path d="M10 21h4" />
-            </svg>
-          </button>
           <button
             type="button"
             className={`score-visibility-toggle${isScoreBarVisible ? ' is-visible' : ''}`}
