@@ -8,7 +8,6 @@ import McPanel from './McPanel.jsx'
 import ControlPanel from './ControlPanel.jsx'
 import ScoreQuestionBar from './ScoreQuestionBar.jsx'
 import RoundTwoFrames from './RoundTwoFrames.jsx'
-import McArrow from './McArrow.jsx'
 import AnswerFrame from './AnswerFrame.jsx'
 import useCameraRoom from '../hooks/useCameraRoom.js'
 
