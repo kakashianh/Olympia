@@ -306,10 +306,19 @@ export default function Board({ role, candidateId, onLogout }) {
   }
 
   const announceWinner = () => {
-    if (!isMc) return
+    if (!isMc || gameRound !== 4 || showWinner) return
     setShowWinner(true)
     playAudio('award', true)
     broadcast('round_changed', { round: 4, showWinner: true })
+  }
+
+  const handleMcArrowClick = () => {
+    if (!isMc || (gameRound === 4 && showWinner)) return
+    if (gameRound === 4) {
+      announceWinner()
+      return
+    }
+    goToNextRound()
   }
 
   const toggleRoundOneMusic = () => {
@@ -451,12 +460,6 @@ export default function Board({ role, candidateId, onLogout }) {
                   countdownToken={countdownToken}
                   onStartCountdown={startCountdown}
                 />}
-                {gameRound === 4 && isMc && !showWinner && (
-                  <div className="round-next-control">
-                    <span>{showWinner ? 'NGƯỜI CHIẾN THẮNG' : 'CÔNG BỐ KẾT QUẢ'}</span>
-                    <McArrow onClick={announceWinner} nextRound="Công bố người có điểm cao nhất" />
-                  </div>
-                )}
               </>
             ) : (
               <>
@@ -484,8 +487,6 @@ export default function Board({ role, candidateId, onLogout }) {
             isMc={isMc}
             isScoreBarVisible={isScoreBarVisible}
             onToggleScoreBar={toggleScoreBar}
-            onNextRound={goToNextRound}
-            isRoundTwo={gameRound > 1}
             isAnswerVisible={isAnswerVisible}
             onToggleAnswer={toggleAnswerFrame}
             showAnswerToggle={gameRound === 2 || gameRound === 3}
@@ -493,7 +494,21 @@ export default function Board({ role, candidateId, onLogout }) {
             isRoundOneMusicOn={isRoundOneMusicOn}
             onToggleRoundOneMusic={toggleRoundOneMusic}
           />
-          <McPanel stream={getCameraStream('mc')} isMc={isMc} onNextRound={goToNextRound} nextRound={ROUND_NAMES[gameRound % 4]} />
+          {!isMc && gameRound === 2 && (
+            <div className="frame bell" aria-label="Thông báo">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                <path d="M10 21h4" />
+              </svg>
+            </div>
+          )}
+          <McPanel
+            stream={getCameraStream('mc')}
+            isMc={isMc}
+            onNextRound={handleMcArrowClick}
+            nextRound={gameRound === 4 ? (showWinner ? 'Đã công bố kết quả' : 'Công bố kết quả') : ROUND_NAMES[gameRound % 4]}
+            disabled={gameRound === 4 && showWinner}
+          />
         </aside>
       </div>
     </div>
