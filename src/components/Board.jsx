@@ -485,6 +485,7 @@ export default function Board({ role, candidateId, onLogout }) {
             question={currentQuestion.text}
             isMc={isMc}
             isScoreBarVisible={isScoreBarVisible}
+            isRoundTwo={gameRound === 2 || gameRound === 3}
             onToggleScoreBar={toggleScoreBar}
             isAnswerVisible={isAnswerVisible}
             onToggleAnswer={toggleAnswerFrame}
