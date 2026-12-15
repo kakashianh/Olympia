@@ -2116,3 +2116,36 @@
   font-size: 10px;
   line-height: 1.35;
 }
+
+
+/* Sửa chấm đen ở các ô chữ màu xanh: bỏ bóng inset tạo tâm tối. */
+.obstacle-circle.blue {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Chuông thông báo: chỉ là khung hiển thị ở màn hình thí sinh, vòng 2. */
+.bell {
+  flex: 0 0 46px;
+  min-height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-color: var(--frame-strong);
+  background: linear-gradient(135deg, rgba(12, 52, 110, 0.92), rgba(8, 34, 82, 0.96));
+}
+.bell svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #d8efff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mc-arrow:disabled {
+  opacity: 0.35;
+  filter: grayscale(1);
+  cursor: not-allowed;
+  animation: none;
+}
