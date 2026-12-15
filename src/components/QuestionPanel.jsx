@@ -43,7 +43,7 @@ export default function QuestionPanel({ question, isMc, isScoreBarVisible, onTog
         </div>
       </div>
       <p className="question-panel-text">{question}</p>
-      {!isMc && (
+      {!isMc && isRoundTwo && (
         <form className="candidate-answer-composer" onSubmit={handleAnswerSubmit}>
           <input
             type="text"
