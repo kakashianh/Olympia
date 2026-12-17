@@ -111,7 +111,7 @@ export default function Board({ role, candidateId, onLogout }) {
         setCountdownToken(0)
       })
       .on('broadcast', { event: 'round_video_changed' }, ({ payload }) => {
-        if (Number(payload?.round) === gameRound) setIsRoundOneVideoOn(Boolean(payload?.visible))
+        setIsRoundOneVideoOn(Boolean(payload?.visible))
       })
       .on('broadcast', { event: 'welcome_video_changed' }, ({ payload }) => {
         setIsRoundOneVideoOn(Boolean(payload?.visible))
