@@ -447,7 +447,7 @@ export default function Board({ role, candidateId, onLogout }) {
               <>
             {gameRound === 1 || gameRound === 4 ? (
               <>
-                <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} videoUrl={gameRound === 1 && isRoundOneVideoOn ? 'https://www.youtube-nocookie.com/embed/hEaf5VKd5E0?autoplay=1&rel=0' : ''} />
+                <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} videoUrl={gameRound === 1 && isRoundOneVideoOn ? '/Olympia_27_Intro.mp4' : ''} />
                 {gameRound === 4 && showWinner && (
                   <div className="champion-fireworks" aria-hidden="true">
                     {['burst-one', 'burst-two', 'burst-three', 'burst-four'].map((burstClass) => (
