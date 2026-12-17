@@ -1644,6 +1644,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scaleX(-1);
 }
 .camera-feed-placeholder {
   color: #9bb8d8;
@@ -2119,8 +2120,8 @@
 
 
 /* Sửa chấm đen ở các ô chữ màu xanh: bỏ bóng inset tạo tâm tối. */
-.obstacle-circle.blue {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+.obstacle-circle.blue.has-letter {
+  box-shadow: none;
 }
 
 /* Chuông thông báo: chỉ là khung hiển thị ở màn hình thí sinh, vòng 2. */
