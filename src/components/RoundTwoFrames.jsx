@@ -95,6 +95,14 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
                   return (
                     <span
                       className={['obstacle-circle', row.color, clueState.brown ? 'is-brown' : '', clueState.revealed ? 'has-letter' : ''].filter(Boolean).join(' ')}
+                      style={clueState.revealed ? {
+                        background: '#c58a49',
+                        boxShadow: 'none',
+                        textShadow: 'none',
+                        filter: 'none',
+                        color: '#fff',
+                        WebkitTextFillColor: '#fff',
+                      } : undefined}
                       key={index}
                       onClick={isMc && (index === 0 || index === row.count - 1) ? () => handleClueCircleClick(row.id, index, row.count) : undefined}
                       role={isMc ? 'button' : undefined}
@@ -107,7 +115,7 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
                       } : undefined}
                       aria-label={index === 0 ? `Hiện đáp án câu ${row.id}` : index === row.count - 1 ? `Chuyển các ô câu ${row.id} sang màu nâu` : `Ô đáp án câu ${row.id}`}
                     >
-                      {clueState.revealed ? letters[index] : ''}
+                      {clueState.revealed ? letters[index].toUpperCase() : ''}
                     </span>
                   )
                 })}
