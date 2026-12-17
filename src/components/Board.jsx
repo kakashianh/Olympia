@@ -59,6 +59,7 @@ export default function Board({ role, candidateId, onLogout }) {
 
   const playCountdownSound = (round) => {
     if (round === 4) playAudio('roundFourCountdown')
+    if (round === 3) playAudio('roundThreeCountdown')
     if (round === 2) playAudio('roundTwoCountdown')
   }
 
@@ -381,6 +382,11 @@ export default function Board({ role, candidateId, onLogout }) {
       <audio
         ref={(element) => { musicAudioRefs.current.roundTwoCountdown = element }}
         src={`${import.meta.env.BASE_URL}boDem15s.mp3`}
+        preload="auto"
+      />
+      <audio
+        ref={(element) => { musicAudioRefs.current.roundThreeCountdown = element }}
+        src={`${import.meta.env.BASE_URL}boDem30s.mp3`}
         preload="auto"
       />
       <audio
