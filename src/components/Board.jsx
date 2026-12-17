@@ -489,6 +489,7 @@ export default function Board({ role, candidateId, onLogout }) {
           )}
           <QuestionPanel
             question={currentQuestion.text}
+            questionNumber={gameRound === 1 ? questionIndex + 1 : null}
             isMc={isMc}
             isScoreBarVisible={isScoreBarVisible}
             isRoundTwo={gameRound === 2 || gameRound === 3}
