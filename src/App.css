@@ -321,7 +321,7 @@
   bottom: 0;
   left: 50%;
   right: auto;
-  width: 100%;
+  width: 93%;
   transform: translateX(-50%);
   z-index: 10;
   isolation: isolate;
