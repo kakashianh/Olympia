@@ -110,6 +110,9 @@ export default function Board({ role, candidateId, onLogout }) {
       .on('broadcast', { event: 'countdown_reset' }, () => {
         setCountdownToken(0)
       })
+      .on('broadcast', { event: 'round_video_changed' }, ({ payload }) => {
+        if (Number(payload?.round) === gameRound) setIsRoundOneVideoOn(Boolean(payload?.visible))
+      })
       .on('broadcast', { event: 'welcome_video_changed' }, ({ payload }) => {
         setIsRoundOneVideoOn(Boolean(payload?.visible))
       })
@@ -327,11 +330,11 @@ export default function Board({ role, candidateId, onLogout }) {
     goToNextRound()
   }
 
-  const toggleWelcomeVideo = () => {
-    if (!isMc || gameRound !== 0) return
+  const toggleRoundVideo = () => {
+    if (!isMc) return
     const visible = !isRoundOneVideoOn
     setIsRoundOneVideoOn(visible)
-    broadcast('welcome_video_changed', { visible })
+    broadcast(gameRound === 0 ? 'welcome_video_changed' : 'round_video_changed', { round: gameRound, visible })
   }
 
   const toggleRoundOneMusic = () => {
@@ -454,7 +457,7 @@ export default function Board({ role, candidateId, onLogout }) {
               />
             ) : gameRound === 1 || gameRound === 4 ? (
               <>
-                <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} />
+                <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} videoUrl={isRoundOneVideoOn ? `${import.meta.env.BASE_URL}${({ 1: 'khoi_dong.mp4', 2: 'vtnv-vong2.mp4', 3: 'vong3.mp4', 4: 'vong4.mp4' })[gameRound]}` : ''} />
                 {gameRound === 4 && showWinner && (
                   <div className="champion-fireworks" aria-hidden="true">
                     {['burst-one', 'burst-two', 'burst-three', 'burst-four'].map((burstClass) => (
@@ -488,7 +491,7 @@ export default function Board({ role, candidateId, onLogout }) {
             ) : (
               <>
                 {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} />}
-                <MainStage candidate={answering} stream={getCameraStream(`candidate-${answering?.id}`)} className={gameRound === 3 ? 'round-three-main-stage' : '' } />
+                <MainStage candidate={answering} stream={getCameraStream(`candidate-${answering?.id}`)} className={gameRound === 3 ? 'round-three-main-stage' : '' } videoUrl={isRoundOneVideoOn ? `${import.meta.env.BASE_URL}${({ 2: 'vtnv-vong2.mp4', 3: 'vong3.mp4' })[gameRound]}` : ''} />
 
               </>
             )}
@@ -518,9 +521,9 @@ export default function Board({ role, candidateId, onLogout }) {
             onToggleAnswer={toggleAnswerFrame}
             showAnswerToggle={gameRound === 2 || gameRound === 3}
             showMusicToggle={gameRound === 1 && isMc}
-            showVideoToggle={gameRound === 0 && isMc}
+            showVideoToggle={isMc && gameRound >= 0 && gameRound <= 4}
             isRoundOneVideoOn={isRoundOneVideoOn}
-            onToggleRoundOneVideo={toggleWelcomeVideo}
+            onToggleRoundOneVideo={toggleRoundVideo}
             isRoundOneMusicOn={isRoundOneMusicOn}
             onToggleRoundOneMusic={toggleRoundOneMusic}
           />}
