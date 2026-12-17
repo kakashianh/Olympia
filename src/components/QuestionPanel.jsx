@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function QuestionPanel({ question, questionNumber, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic }) {
+export default function QuestionPanel({ question, questionNumber, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic, showVideoToggle, isRoundOneVideoOn, onToggleRoundOneVideo }) {
   const [answerText, setAnswerText] = useState('')
   const [answerNotice, setAnswerNotice] = useState('')
 
@@ -30,6 +30,21 @@ export default function QuestionPanel({ question, questionNumber, isMc, isScoreB
               <circle cx="12" cy="12" r="3" />
             </svg>
           </button>
+          {showVideoToggle && (
+            <button
+              type="button"
+              className={`score-visibility-toggle round-one-video-toggle${isRoundOneVideoOn ? ' is-visible' : ''}`}
+              onClick={onToggleRoundOneVideo}
+              aria-label={isRoundOneVideoOn ? 'Ẩn video vòng Khởi động' : 'Hiện video vòng Khởi động'}
+              aria-pressed={isRoundOneVideoOn}
+              title={isRoundOneVideoOn ? 'Ẩn video' : 'Hiện video'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="6" width="13" height="12" rx="2" />
+                <path d="m16 10 5-3v10l-5-3" />
+              </svg>
+            </button>
+          )}
           {showMusicToggle && (
             <button
               type="button"
