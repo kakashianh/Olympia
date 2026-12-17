@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function QuestionPanel({ question, questionNumber, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic, showVideoToggle, isRoundOneVideoOn, onToggleRoundOneVideo }) {
+export default function QuestionPanel({ question, questionNumber, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic, showVideoToggle, isRoundOneVideoOn, onToggleRoundOneVideo, isWelcomeRound = false }) {
   const [answerText, setAnswerText] = useState('')
   const [answerNotice, setAnswerNotice] = useState('')
 
@@ -13,11 +13,11 @@ export default function QuestionPanel({ question, questionNumber, isMc, isScoreB
   return (
     <div className="frame question-panel">
       <div className="question-panel-head">
-        <span className="panel-title">
+        {!isWelcomeRound && <span className="panel-title">
           Bảng điều khiển câu hỏi{questionNumber ? ` — Câu ${questionNumber}` : ''}
-        </span>
+        </span>}
         <div className="question-panel-actions">
-          <button
+          {!isWelcomeRound && <button
             type="button"
             className={`score-visibility-toggle${isScoreBarVisible ? ' is-visible' : ''}`}
             onClick={onToggleScoreBar}
@@ -29,7 +29,7 @@ export default function QuestionPanel({ question, questionNumber, isMc, isScoreB
               <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-          </button>
+          </button>}
           {showVideoToggle && (
             <button
               type="button"
@@ -59,7 +59,7 @@ export default function QuestionPanel({ question, questionNumber, isMc, isScoreB
           )}
         </div>
       </div>
-      <p className="question-panel-text">{question}</p>
+      {!isWelcomeRound && <p className="question-panel-text">{question}</p>}
       {!isMc && isRoundTwo && (
         <form className="candidate-answer-composer" onSubmit={handleAnswerSubmit}>
           <input
