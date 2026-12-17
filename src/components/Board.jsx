@@ -91,7 +91,7 @@ export default function Board({ role, candidateId, onLogout }) {
         if (!Number.isInteger(nextRound) || nextRound < 0 || nextRound > 4) return
         setGameRound(nextRound)
         setShowWinner(Boolean(payload?.showWinner))
-        if (nextRound !== 1) setIsRoundOneVideoOn(false)
+        if (nextRound !== 0) setIsRoundOneVideoOn(false)
         setAnsweringId(null)
         if (nextRound === 4 && payload?.showWinner) playAudio('award', true)
         else stopAudio('award')
@@ -285,6 +285,7 @@ export default function Board({ role, candidateId, onLogout }) {
     if (!isMc) return
     const nextRound = (gameRound % 4) + 1
     setGameRound(nextRound)
+    if (nextRound !== 0) setIsRoundOneVideoOn(false)
     setAnsweringId(null)
     setShowWinner(false)
     stopAudio('award')
