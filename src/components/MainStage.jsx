@@ -8,7 +8,9 @@ export default function MainStage({ candidate, isWinner = false, stream, classNa
           src={videoUrl}
           title="Video giới thiệu vòng Khởi động"
           autoPlay
-          controls
+          controls={false}
+          controlsList="nodownload noplaybackrate noremoteplayback"
+          disablePictureInPicture
           playsInline
           preload="auto"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', background: '#000', zIndex: 5 }}
