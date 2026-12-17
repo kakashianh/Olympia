@@ -1,20 +1,32 @@
 import CameraFeed from './CameraFeed.jsx'
 
-export default function MainStage({ candidate, isWinner = false, stream, className = '' }) {
+export default function MainStage({ candidate, isWinner = false, stream, className = '', videoUrl = '' }) {
   return (
     <div className={`frame main-stage ${className}`.trim()}>
-      <div className="stage-glow" aria-hidden="true" />
-      <div className="stage-avatar">
-        <CameraFeed stream={stream} label={candidate?.name || 'Camera thí sinh'} showCrown={isWinner} />
-      </div>
-      <div className="stage-caption">
-        {candidate ? (
-          <>
-            <span className="stage-label">{isWinner ? 'NHÀ VÔ ĐỊCH' : 'Thí sinh đang trả lời'}</span>
-            <strong className="stage-name">{candidate.name}</strong>
-          </>
-        ) : <span className="stage-label">Chưa chọn thí sinh. MC bấm vào khung thí sinh để chọn.</span>}
-      </div>
+      {videoUrl ? (
+        <iframe
+          src={videoUrl}
+          title="Video giới thiệu vòng Khởi động"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, zIndex: 5 }}
+        />
+      ) : (
+        <>
+          <div className="stage-glow" aria-hidden="true" />
+          <div className="stage-avatar">
+            <CameraFeed stream={stream} label={candidate?.name || 'Camera thí sinh'} showCrown={isWinner} />
+          </div>
+          <div className="stage-caption">
+            {candidate ? (
+              <>
+                <span className="stage-label">{isWinner ? 'NHÀ VÔ ĐỊCH' : 'Thí sinh đang trả lời'}</span>
+                <strong className="stage-name">{candidate.name}</strong>
+              </>
+            ) : <span className="stage-label">Chưa chọn thí sinh. MC bấm vào khung thí sinh để chọn.</span>}
+          </div>
+        </>
+      )}
     </div>
   )
 }
