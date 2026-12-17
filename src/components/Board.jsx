@@ -31,6 +31,7 @@ export default function Board({ role, candidateId, onLogout }) {
   const [realtimeStatus, setRealtimeStatus] = useState('CONNECTING')
   const [audioOutputEnabled, setAudioOutputEnabled] = useState(false)
   const [isRoundOneMusicOn, setIsRoundOneMusicOn] = useState(false)
+  const [isRoundOneVideoOn, setIsRoundOneVideoOn] = useState(false)
   const audioElementsRef = useRef(new Map())
   const musicAudioRefs = useRef({})
   const channelRef = useRef(null)
@@ -90,6 +91,7 @@ export default function Board({ role, candidateId, onLogout }) {
         if (!Number.isInteger(nextRound) || nextRound < 1 || nextRound > 4) return
         setGameRound(nextRound)
         setShowWinner(Boolean(payload?.showWinner))
+        if (nextRound !== 1) setIsRoundOneVideoOn(false)
         setAnsweringId(null)
         if (nextRound === 4 && payload?.showWinner) playAudio('award', true)
         else stopAudio('award')
@@ -107,6 +109,9 @@ export default function Board({ role, candidateId, onLogout }) {
       })
       .on('broadcast', { event: 'countdown_reset' }, () => {
         setCountdownToken(0)
+      })
+      .on('broadcast', { event: 'round_one_video_changed' }, ({ payload }) => {
+        setIsRoundOneVideoOn(Boolean(payload?.visible))
       })
       .on('broadcast', { event: 'round_one_music_changed' }, ({ payload }) => {
         const enabled = Boolean(payload?.enabled)
@@ -321,6 +326,13 @@ export default function Board({ role, candidateId, onLogout }) {
     goToNextRound()
   }
 
+  const toggleRoundOneVideo = () => {
+    if (!isMc || gameRound !== 1) return
+    const visible = !isRoundOneVideoOn
+    setIsRoundOneVideoOn(visible)
+    broadcast('round_one_video_changed', { visible })
+  }
+
   const toggleRoundOneMusic = () => {
     if (!isMc || gameRound !== 1) return
     const enabled = !isRoundOneMusicOn
@@ -435,7 +447,7 @@ export default function Board({ role, candidateId, onLogout }) {
               <>
             {gameRound === 1 || gameRound === 4 ? (
               <>
-                <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} />
+                <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} videoUrl={gameRound === 1 && isRoundOneVideoOn ? 'https://www.youtube-nocookie.com/embed/hEaf5VKd5E0?autoplay=1&rel=0' : ''} />
                 {gameRound === 4 && showWinner && (
                   <div className="champion-fireworks" aria-hidden="true">
                     {['burst-one', 'burst-two', 'burst-three', 'burst-four'].map((burstClass) => (
@@ -498,6 +510,9 @@ export default function Board({ role, candidateId, onLogout }) {
             onToggleAnswer={toggleAnswerFrame}
             showAnswerToggle={gameRound === 2 || gameRound === 3}
             showMusicToggle={gameRound === 1 && isMc}
+            showVideoToggle={gameRound === 1 && isMc}
+            isRoundOneVideoOn={isRoundOneVideoOn}
+            onToggleRoundOneVideo={toggleRoundOneVideo}
             isRoundOneMusicOn={isRoundOneMusicOn}
             onToggleRoundOneMusic={toggleRoundOneMusic}
           />
