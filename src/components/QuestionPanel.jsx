@@ -35,7 +35,7 @@ export default function QuestionPanel({ question, questionNumber, isMc, isScoreB
               type="button"
               className={`score-visibility-toggle round-one-video-toggle${isRoundOneVideoOn ? ' is-visible' : ''}`}
               onClick={onToggleRoundOneVideo}
-              aria-label={isRoundOneVideoOn ? 'Ẩn video vòng Khởi động' : 'Hiện video vòng Khởi động'}
+              aria-label={isRoundOneVideoOn ? 'Ẩn video chào mừng' : 'Hiện video chào mừng'}
               aria-pressed={isRoundOneVideoOn}
               title={isRoundOneVideoOn ? 'Ẩn video' : 'Hiện video'}
             >
