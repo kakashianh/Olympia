@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function QuestionPanel({ question, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic }) {
+export default function QuestionPanel({ question, questionNumber, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic }) {
   const [answerText, setAnswerText] = useState('')
   const [answerNotice, setAnswerNotice] = useState('')
 
@@ -13,7 +13,9 @@ export default function QuestionPanel({ question, isMc, isScoreBarVisible, onTog
   return (
     <div className="frame question-panel">
       <div className="question-panel-head">
-        <span className="panel-title">Bảng điều khiển câu hỏi</span>
+        <span className="panel-title">
+          Bảng điều khiển câu hỏi{questionNumber ? ` — Câu ${questionNumber}` : ''}
+        </span>
         <div className="question-panel-actions">
           <button
             type="button"
