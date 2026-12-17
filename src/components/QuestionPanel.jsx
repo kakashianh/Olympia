@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function QuestionPanel({ question, questionNumber, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic, showVideoToggle, isRoundOneVideoOn, onToggleRoundOneVideo, isWelcomeRound = false }) {
+export default function QuestionPanel({ question, questionNumber, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic, showVideoToggle, isRoundOneVideoOn, onToggleRoundOneVideo, gameRound = 0, isWelcomeRound = false }) {
   const [answerText, setAnswerText] = useState('')
   const [answerNotice, setAnswerNotice] = useState('')
 
@@ -35,7 +35,7 @@ export default function QuestionPanel({ question, questionNumber, isMc, isScoreB
               type="button"
               className={`score-visibility-toggle round-one-video-toggle${isRoundOneVideoOn ? ' is-visible' : ''}`}
               onClick={onToggleRoundOneVideo}
-              aria-label={isRoundOneVideoOn ? 'Ẩn video chào mừng' : 'Hiện video chào mừng'}
+              aria-label={isRoundOneVideoOn ? 'Ẩn video' : 'Hiện video'}
               aria-pressed={isRoundOneVideoOn}
               title={isRoundOneVideoOn ? 'Ẩn video' : 'Hiện video'}
             >
