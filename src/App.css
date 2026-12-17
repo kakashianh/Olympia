@@ -2119,9 +2119,12 @@
 }
 
 
-/* Sửa chấm đen ở các ô chữ màu xanh: bỏ bóng inset tạo tâm tối. */
+/* Ô chữ xanh đã mở: loại bỏ hoàn toàn bóng/đốm tối và vùng sáng dạng chấm trong gradient. */
 .obstacle-circle.blue.has-letter {
+  background: linear-gradient(145deg, #e9bd79 0%, #c58a49 55%, #a96d32 100%);
   box-shadow: none;
+  text-shadow: none;
+  filter: none;
 }
 
 /* Chuông thông báo: chỉ là khung hiển thị ở màn hình thí sinh, vòng 2. */
