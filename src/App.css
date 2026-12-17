@@ -1026,7 +1026,7 @@
   flex: 0 1 43px;
   border-radius: 50%;
   border: 2px solid #d8efff;
-  background: radial-gradient(circle at 35% 28%, #e8f8ff 0 7%, #64caff 20%, #0873c6 58%, #06366e 78%);
+  background: radial-gradient(circle at 68% 72%, #64caff 0%, #168bd0 35%, #0873c6 65%, #06366e 100%);
   box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.3), 0 1px 4px #000;
 }
 
