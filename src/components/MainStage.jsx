@@ -6,7 +6,7 @@ export default function MainStage({ candidate, isWinner = false, stream, classNa
       {videoUrl ? (
         <video
           src={videoUrl}
-          title="Video giới thiệu vòng Khởi động"
+          title="Video giới thiệu chương trình Olympia"
           autoPlay
           controls={false}
           controlsList="nodownload noplaybackrate noremoteplayback"
