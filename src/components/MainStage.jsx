@@ -4,12 +4,14 @@ export default function MainStage({ candidate, isWinner = false, stream, classNa
   return (
     <div className={`frame main-stage ${className}`.trim()}>
       {videoUrl ? (
-        <iframe
+        <video
           src={videoUrl}
           title="Video giới thiệu vòng Khởi động"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, zIndex: 5 }}
+          autoPlay
+          controls
+          playsInline
+          preload="auto"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', background: '#000', zIndex: 5 }}
         />
       ) : (
         <>
