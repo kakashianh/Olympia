@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { INITIAL_CANDIDATES, QUESTIONS, TIMER } from '../data/candidates.js'
+import { INITIAL_CANDIDATES, QUESTIONS, TIMER, MC_NAME } from '../data/candidates.js'
 import CandidateTile from './CandidateTile.jsx'
 import MainStage from './MainStage.jsx'
 import QuestionPanel from './QuestionPanel.jsx'
@@ -18,7 +18,7 @@ export default function Board({ role, candidateId, onLogout }) {
   const [isAnswerVisible, setIsAnswerVisible] = useState(false)
   const [isScoreBarVisible, setIsScoreBarVisible] = useState(true)
   const [questionIndex, setQuestionIndex] = useState(0)
-  const [gameRound, setGameRound] = useState(1)
+  const [gameRound, setGameRound] = useState(0)
   const [showWinner, setShowWinner] = useState(false)
   const [countdownToken, setCountdownToken] = useState(0)
   const [revealedCells, setRevealedCells] = useState([])
@@ -88,7 +88,7 @@ export default function Board({ role, candidateId, onLogout }) {
       })
       .on('broadcast', { event: 'round_changed' }, ({ payload }) => {
         const nextRound = Number(payload?.round)
-        if (!Number.isInteger(nextRound) || nextRound < 1 || nextRound > 4) return
+        if (!Number.isInteger(nextRound) || nextRound < 0 || nextRound > 4) return
         setGameRound(nextRound)
         setShowWinner(Boolean(payload?.showWinner))
         if (nextRound !== 1) setIsRoundOneVideoOn(false)
@@ -110,7 +110,7 @@ export default function Board({ role, candidateId, onLogout }) {
       .on('broadcast', { event: 'countdown_reset' }, () => {
         setCountdownToken(0)
       })
-      .on('broadcast', { event: 'round_one_video_changed' }, ({ payload }) => {
+      .on('broadcast', { event: 'welcome_video_changed' }, ({ payload }) => {
         setIsRoundOneVideoOn(Boolean(payload?.visible))
       })
       .on('broadcast', { event: 'round_one_music_changed' }, ({ payload }) => {
@@ -326,11 +326,11 @@ export default function Board({ role, candidateId, onLogout }) {
     goToNextRound()
   }
 
-  const toggleRoundOneVideo = () => {
-    if (!isMc || gameRound !== 1) return
+  const toggleWelcomeVideo = () => {
+    if (!isMc || gameRound !== 0) return
     const visible = !isRoundOneVideoOn
     setIsRoundOneVideoOn(visible)
-    broadcast('round_one_video_changed', { visible })
+    broadcast('welcome_video_changed', { visible })
   }
 
   const toggleRoundOneMusic = () => {
@@ -445,9 +445,15 @@ export default function Board({ role, candidateId, onLogout }) {
               <AnswerFrame visible />
             ) : (
               <>
-            {gameRound === 1 || gameRound === 4 ? (
+            {gameRound === 0 ? (
+              <MainStage
+                candidate={answering || { name: MC_NAME }}
+                stream={answering ? getCameraStream(`candidate-${answering.id}`) : getCameraStream('mc')}
+                videoUrl={isRoundOneVideoOn ? `${import.meta.env.BASE_URL}Olympia_27_Intro.mp4` : ''}
+              />
+            ) : gameRound === 1 || gameRound === 4 ? (
               <>
-                <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} videoUrl={gameRound === 1 && isRoundOneVideoOn ? `${import.meta.env.BASE_URL}Olympia_27_Intro.mp4` : ''} />
+                <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} />
                 {gameRound === 4 && showWinner && (
                   <div className="champion-fireworks" aria-hidden="true">
                     {['burst-one', 'burst-two', 'burst-three', 'burst-four'].map((burstClass) => (
@@ -491,7 +497,7 @@ export default function Board({ role, candidateId, onLogout }) {
         </section>
 
         <aside className="col-right">
-          {isMc && (
+          {isMc && gameRound !== 0 && (
             <ControlPanel
               candidates={candidates}
               answeringId={answeringId}
@@ -499,7 +505,8 @@ export default function Board({ role, candidateId, onLogout }) {
               onReset={reset}
             />
           )}
-          <QuestionPanel
+          {(gameRound !== 0 || isMc) && <QuestionPanel
+            isWelcomeRound={gameRound === 0}
             question={currentQuestion.text}
             questionNumber={gameRound === 1 ? questionIndex + 1 : null}
             isMc={isMc}
@@ -510,12 +517,12 @@ export default function Board({ role, candidateId, onLogout }) {
             onToggleAnswer={toggleAnswerFrame}
             showAnswerToggle={gameRound === 2 || gameRound === 3}
             showMusicToggle={gameRound === 1 && isMc}
-            showVideoToggle={gameRound === 1 && isMc}
+            showVideoToggle={gameRound === 0 && isMc}
             isRoundOneVideoOn={isRoundOneVideoOn}
-            onToggleRoundOneVideo={toggleRoundOneVideo}
+            onToggleRoundOneVideo={toggleWelcomeVideo}
             isRoundOneMusicOn={isRoundOneMusicOn}
             onToggleRoundOneMusic={toggleRoundOneMusic}
-          />
+          />}
           {!isMc && gameRound === 2 && (
             <div className="frame bell" aria-label="Thông báo">
               <svg viewBox="0 0 24 24" aria-hidden="true">
