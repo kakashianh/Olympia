@@ -2387,3 +2387,9 @@
   background: rgba(24, 10, 42, 0.72);
 }
 
+/* Vòng 2: camera phủ kín toàn bộ Main Stage, không giới hạn theo kích thước avatar. */
+.stage-wrap.round-two > .main-stage:not(.round-three-main-stage) > .stage-avatar {
+  width: auto;
+  max-width: none;
+  height: auto;
+}
