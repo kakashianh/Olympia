@@ -2395,6 +2395,12 @@
   height: auto;
 }
 
+/* Vòng 3: để khung camera sát trọn diện tích bên trong Main Stage. */
+.stage-wrap.round-two > .round-three-main-stage {
+  padding: 0;
+  overflow: hidden;
+}
+
 /* Vòng 3: camera phủ kín toàn bộ Main Stage, không bị giới hạn bởi kích thước avatar cũ. */
 .stage-wrap.round-two > .round-three-main-stage > .stage-avatar {
   position: absolute;
