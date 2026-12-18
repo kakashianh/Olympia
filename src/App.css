@@ -2220,3 +2220,9 @@
     transform: translate(50%, -88px) scale(0.55);
   }
 }
+
+
+/* Dùng chế độ hòa trộn để loại nền đen của GIF ngôi sao. */
+.finish-score-star-burst {
+  mix-blend-mode: screen;
+}
