@@ -1,16 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { AVATAR } from '../data/candidates.js'
 
 
 // Frame 8: the blue bar with 4 scores + the question + the answering candidate.
-export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false, showFinishScores = false, countdownToken = 0, onStartCountdown, questionIndex = 0 }) {
-  const [starBurstActive, setStarBurstActive] = useState(false)
-  const [hasSentStar, setHasSentStar] = useState(false)
-
-  useEffect(() => {
-    setStarBurstActive(false)
-    setHasSentStar(false)
-  }, [questionIndex])
+export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false, showFinishScores = false, countdownToken = 0, onStartCountdown }) {
+  const [starBurstId, setStarBurstId] = useState(0)
 
   return (
     <div className={`frame score-bar${showFinishScores ? ' is-finish-score-bar' : ''}`}>
@@ -77,27 +71,23 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
           </aside>
           {!isMc && (
           <>
-            {!hasSentStar && (
-              <button
-                type="button"
-                className="finish-score-star-button"
-                onClick={() => {
-                  if (hasSentStar) return
-                  setHasSentStar(true)
-                  setStarBurstActive(true)
-                }}
-                aria-label="Gửi ngôi sao"
-                title="Gửi ngôi sao"
-              >
-                <span aria-hidden="true">★</span>
-              </button>
-            )}
-            {starBurstActive && (
+            <button
+              type="button"
+              className="finish-score-star-button"
+              onClick={() => setStarBurstId((id) => id + 1)}
+              aria-label="Gửi ngôi sao"
+              title="Gửi ngôi sao"
+            >
+              <span aria-hidden="true">★</span>
+            </button>
+            {starBurstId > 0 && (
               <img
+                key={starBurstId}
                 className="finish-score-star-burst"
                 src={`${import.meta.env.BASE_URL}star.gif`}
                 alt=""
                 aria-hidden="true"
+                onAnimationEnd={() => setStarBurstId(0)}
               />
             )}
           </>
