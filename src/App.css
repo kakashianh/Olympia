@@ -1090,6 +1090,41 @@
   font-weight: 750;
 }
 
+/* Khi MC hiện câu hỏi, trả Main Stage về vị trí góc ban đầu. */
+.stage-wrap.round-two.has-round-question > .main-stage {
+  position: relative;
+  z-index: auto;
+  top: auto;
+  left: auto;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  grid-column: 2;
+  grid-row: 2;
+  padding: 12px;
+  transform: none;
+}
+
+/* Vòng 3: Main Stage trở lại góc phải dưới, chồng nhẹ lên khung câu hỏi. */
+.stage-wrap.round-two.has-round-question > .round-three-main-stage {
+  position: absolute;
+  z-index: 3;
+  top: auto;
+  left: auto;
+  right: 0;
+  bottom: 0;
+  width: 54%;
+  height: 66%;
+  min-width: 0;
+  min-height: 90px;
+  flex: none;
+  padding: 6px;
+  border-radius: 6px 0 6px 0;
+  transform: none;
+}
+
 .stage-wrap.round-two > .main-stage {
   position: absolute;
   z-index: 3;
