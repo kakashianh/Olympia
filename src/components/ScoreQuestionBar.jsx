@@ -1,10 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AVATAR } from '../data/candidates.js'
 
 
 // Frame 8: the blue bar with 4 scores + the question + the answering candidate.
-export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false, showFinishScores = false, countdownToken = 0, onStartCountdown }) {
-  const [starBurstId, setStarBurstId] = useState(0)
+export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false, showFinishScores = false, countdownToken = 0, onStartCountdown, questionIndex = 0 }) {
+  const [starBurstActive, setStarBurstActive] = useState(false)
+  const [hasSentStar, setHasSentStar] = useState(false)
+
+  useEffect(() => {
+    setStarBurstActive(false)
+    setHasSentStar(false)
+  }, [questionIndex])
 
   return (
     <div className={`frame score-bar${showFinishScores ? ' is-finish-score-bar' : ''}`}>
@@ -74,20 +80,23 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
             <button
               type="button"
               className="finish-score-star-button"
-              onClick={() => setStarBurstId((id) => id + 1)}
-              aria-label="Gửi ngôi sao"
-              title="Gửi ngôi sao"
+              onClick={() => {
+                if (hasSentStar) return
+                setHasSentStar(true)
+                setStarBurstActive(true)
+              }}
+              disabled={hasSentStar}
+              aria-label={hasSentStar ? 'Đã gửi ngôi sao trong câu hỏi này' : 'Gửi ngôi sao'}
+              title={hasSentStar ? 'Bạn đã gửi ngôi sao trong câu hỏi này' : 'Gửi ngôi sao'}
             >
               <span aria-hidden="true">★</span>
             </button>
-            {starBurstId > 0 && (
+            {starBurstActive && (
               <img
-                key={starBurstId}
                 className="finish-score-star-burst"
                 src={`${import.meta.env.BASE_URL}star.gif`}
                 alt=""
                 aria-hidden="true"
-                onAnimationEnd={() => setStarBurstId(0)}
               />
             )}
           </>
