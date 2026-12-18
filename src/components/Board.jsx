@@ -486,6 +486,7 @@ export default function Board({ role, candidateId, onLogout }) {
                   showFinishScores={gameRound === 4}
                   countdownToken={countdownToken}
                   onStartCountdown={startCountdown}
+                  questionIndex={questionIndex}
                 />}
               </>
             ) : (
