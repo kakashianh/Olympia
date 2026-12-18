@@ -2421,3 +2421,24 @@
   height: 100%;
   border-radius: 0;
 }
+
+
+/* Fix: ghi đè giới hạn chiều rộng avatar cũ để camera phủ kín Main Stage. */
+.stage-wrap.round-two:not(.has-round-question) > .main-stage > .stage-avatar,
+.stage-wrap.round-two > .round-three-main-stage > .stage-avatar {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  max-width: none;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.stage-wrap.round-two:not(.has-round-question) > .main-stage > .stage-avatar > .camera-feed,
+.stage-wrap.round-two:not(.has-round-question) > .main-stage > .stage-avatar > .camera-feed > video,
+.stage-wrap.round-two > .round-three-main-stage > .stage-avatar > .camera-feed,
+.stage-wrap.round-two > .round-three-main-stage > .stage-avatar > .camera-feed > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
