@@ -2199,7 +2199,7 @@
   object-fit: contain;
   pointer-events: none;
   transform: translateX(50%);
-  animation: finish-score-star-float 1.35s ease-out forwards;
+  animation: finish-score-star-float 1.35s ease-in-out infinite;
 }
 
 @keyframes finish-score-star-float {
