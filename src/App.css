@@ -2393,3 +2393,10 @@
   max-width: none;
   height: auto;
 }
+
+/* Vòng 3: camera phủ kín toàn bộ Main Stage, ghi đè giới hạn avatar cũ. */
+.stage-wrap.round-two > .round-three-main-stage .stage-avatar {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
