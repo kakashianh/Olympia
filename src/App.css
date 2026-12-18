@@ -2199,7 +2199,7 @@
   object-fit: contain;
   pointer-events: none;
   transform: translateX(50%);
-  animation: finish-score-star-float 1.35s ease-in-out infinite;
+  animation: finish-score-star-float 1.35s ease-out forwards;
 }
 
 @keyframes finish-score-star-float {
@@ -2221,8 +2221,3 @@
   }
 }
 
-
-/* Dùng chế độ hòa trộn để loại nền đen của GIF ngôi sao. */
-.finish-score-star-burst {
-  mix-blend-mode: screen;
-}
