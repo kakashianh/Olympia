@@ -77,20 +77,21 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
           </aside>
           {!isMc && (
           <>
-            <button
-              type="button"
-              className="finish-score-star-button"
-              onClick={() => {
-                if (hasSentStar) return
-                setHasSentStar(true)
-                setStarBurstActive(true)
-              }}
-              disabled={hasSentStar}
-              aria-label={hasSentStar ? 'Đã gửi ngôi sao trong câu hỏi này' : 'Gửi ngôi sao'}
-              title={hasSentStar ? 'Bạn đã gửi ngôi sao trong câu hỏi này' : 'Gửi ngôi sao'}
-            >
-              <span aria-hidden="true">★</span>
-            </button>
+            {!hasSentStar && (
+              <button
+                type="button"
+                className="finish-score-star-button"
+                onClick={() => {
+                  if (hasSentStar) return
+                  setHasSentStar(true)
+                  setStarBurstActive(true)
+                }}
+                aria-label="Gửi ngôi sao"
+                title="Gửi ngôi sao"
+              >
+                <span aria-hidden="true">★</span>
+              </button>
+            )}
             {starBurstActive && (
               <img
                 className="finish-score-star-burst"
