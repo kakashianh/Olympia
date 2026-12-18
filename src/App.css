@@ -1091,12 +1091,18 @@
 }
 
 .stage-wrap.round-two > .main-stage {
-  grid-column: 2;
-  grid-row: 2;
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: 48%;
+  height: 58%;
   min-width: 0;
-  min-height: 0;
+  min-height: 90px;
+  flex: none;
   padding: 12px;
   border-radius: 5px;
+  transform: translate(-50%, -50%);
 }
 
 .stage-wrap.round-two > .main-stage .stage-avatar {
@@ -1361,23 +1367,20 @@
   outline-offset: 3px;
 }
 
-/* Main Stage nổi chồng lên góc phải dưới của khung câu hỏi.
-   Đáy Main Stage trùng cao độ với thanh đỏ. */
+/* Main Stage của vòng 3 nằm chính giữa khung sân khấu. */
 .stage-wrap.round-two > .round-three-main-stage {
-  position: absolute;
-  z-index: 3;
-  right: 0;
-  bottom: 0;
-  width: 54%;
-  height: 66%;
+  top: 50%;
+  left: 50%;
+  width: 48%;
+  height: 58%;
   min-width: 0;
   min-height: 90px;
-  flex: none;
   padding: 6px;
   border: 1px solid #d9a84d;
-  border-radius: 6px 0 6px 0;
+  border-radius: 6px;
   background: linear-gradient(145deg, rgba(7, 26, 53, 0.98), rgba(10, 48, 91, 0.98));
   box-shadow: 0 0 0 2px rgba(5, 18, 40, 0.72), 0 8px 22px rgba(0, 0, 0, 0.4);
+  transform: translate(-50%, -50%);
 }
 
 .stage-wrap.round-two > .round-three-main-stage .stage-avatar {
