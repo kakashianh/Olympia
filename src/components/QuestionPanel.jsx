@@ -21,13 +21,13 @@ export default function QuestionPanel({ question, questionNumber, isMc, isScoreB
             type="button"
             className={`score-visibility-toggle${isScoreBarVisible ? ' is-visible' : ''}`}
             onClick={onToggleScoreBar}
-            aria-label={isScoreBarVisible ? 'Ẩn thanh điểm trên sân khấu' : 'Hiện thanh điểm trên sân khấu'}
+            aria-label={isScoreBarVisible ? 'Ẩn câu hỏi trên sân khấu' : 'Hiện câu hỏi trên sân khấu'}
             aria-pressed={isScoreBarVisible}
-            title={isScoreBarVisible ? 'Ẩn thanh điểm' : 'Hiện thanh điểm'}
+            title={isScoreBarVisible ? 'Ẩn câu hỏi' : 'Hiện câu hỏi'}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
-              <circle cx="12" cy="12" r="3" />
+              <path d="M9.2 9a2.9 2.9 0 1 1 4.9 2.1c-.9.8-2.1 1.4-2.1 2.9" />
+              <circle cx="12" cy="18" r=".8" />
             </svg>
           </button>}
           {showVideoToggle && (
