@@ -2152,3 +2152,71 @@
   cursor: not-allowed;
   animation: none;
 }
+
+
+/* ---------- round 4: candidate star reaction ---------- */
+.finish-score-star-button {
+  position: absolute;
+  z-index: 5;
+  top: -10px;
+  right: 13.2%;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 235, 160, 0.95);
+  border-radius: 50%;
+  color: #ffe27a;
+  background: linear-gradient(145deg, #174d8c, #071f4c);
+  box-shadow: 0 0 8px rgba(255, 211, 83, 0.65);
+  cursor: pointer;
+  transform: translateX(50%);
+}
+
+.finish-score-star-button span {
+  font-size: 15px;
+  line-height: 1;
+  text-shadow: 0 0 6px rgba(255, 221, 105, 0.9);
+}
+
+.finish-score-star-button:hover {
+  filter: brightness(1.25);
+}
+
+.finish-score-star-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.finish-score-star-burst {
+  position: absolute;
+  z-index: 6;
+  top: -8px;
+  right: 13.2%;
+  width: clamp(34px, 4vw, 54px);
+  height: clamp(34px, 4vw, 54px);
+  object-fit: contain;
+  pointer-events: none;
+  transform: translateX(50%);
+  animation: finish-score-star-float 1.35s ease-out forwards;
+}
+
+@keyframes finish-score-star-float {
+  0% {
+    opacity: 0;
+    transform: translate(50%, 8px) scale(0.35);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(50%, -10px) scale(1.12);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(50%, -62px) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(50%, -88px) scale(0.55);
+  }
+}
