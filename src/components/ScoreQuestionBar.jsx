@@ -58,7 +58,8 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
 
       <span className="score-timer">{timer}</span>
       {showFinishScores && (
-        <aside className="finish-score-module" aria-label="Điểm thí sinh đang trả lời">
+        <>
+          <aside className="finish-score-module" aria-label="Điểm thí sinh đang trả lời">
           <div className="finish-score-total">
             <strong>{answering?.score ?? 0}</strong>
           </div>
@@ -67,8 +68,8 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
               <span className="finish-score-bonus" key={index}>{points}</span>
             ))}
           </div>
-        </aside>
-        {!isMc && (
+          </aside>
+          {!isMc && (
           <>
             <button
               type="button"
@@ -90,7 +91,8 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
               />
             )}
           </>
-        )}
+          )}
+        </>
       )}
       {showCountdown && (
         <button
