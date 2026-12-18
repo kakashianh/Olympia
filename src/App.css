@@ -2305,3 +2305,85 @@
 .stage-wrap.round-two:not(.has-round-question) > .main-stage .stage-avatar {
   width: min(50%, 290px);
 }
+
+/* Camera phủ kín Main Stage ở tất cả các vòng; thông tin hiển thị nổi phía trên. */
+.main-stage {
+  position: relative;
+}
+
+.main-stage > .stage-avatar {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.main-stage > .stage-avatar .camera-feed {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.main-stage > .stage-caption {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 7px 16px;
+  border-radius: 8px;
+  background: rgba(3, 15, 34, 0.68);
+  backdrop-filter: blur(3px);
+}
+
+/* Camera MC phủ kín panel; tiêu đề, tên và nút điều khiển nằm trên camera. */
+.mc-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.mc-panel > .mc-avatar {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #20153a;
+}
+
+.mc-panel > .mc-avatar .camera-feed {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.mc-panel > .panel-title,
+.mc-panel > .mc-name,
+.mc-panel > .mc-arrow {
+  position: relative;
+  z-index: 2;
+}
+
+.mc-panel > .panel-title {
+  align-self: flex-start;
+}
+
+.mc-panel > .mc-name {
+  margin-top: auto;
+  padding: 5px 12px;
+  border-radius: 7px;
+  background: rgba(24, 10, 42, 0.72);
+}
+
