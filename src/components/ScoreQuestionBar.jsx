@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { AVATAR } from '../data/candidates.js'
 
 
 // Frame 8: the blue bar with 4 scores + the question + the answering candidate.
 export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false, showFinishScores = false, countdownToken = 0, onStartCountdown }) {
+  const [starBurstId, setStarBurstId] = useState(0)
 
   return (
     <div className={`frame score-bar${showFinishScores ? ' is-finish-score-bar' : ''}`}>
@@ -58,7 +60,6 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
       {showFinishScores && (
         <aside className="finish-score-module" aria-label="Điểm thí sinh đang trả lời">
           <div className="finish-score-total">
-            <span className="finish-score-chevron" aria-hidden="true">⌃</span>
             <strong>{answering?.score ?? 0}</strong>
           </div>
           <div className="finish-score-bonuses" aria-label="Các mức điểm">
@@ -67,6 +68,29 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
             ))}
           </div>
         </aside>
+        {!isMc && (
+          <>
+            <button
+              type="button"
+              className="finish-score-star-button"
+              onClick={() => setStarBurstId((id) => id + 1)}
+              aria-label="Gửi ngôi sao"
+              title="Gửi ngôi sao"
+            >
+              <span aria-hidden="true">★</span>
+            </button>
+            {starBurstId > 0 && (
+              <img
+                key={starBurstId}
+                className="finish-score-star-burst"
+                src={`${import.meta.env.BASE_URL}star.gif`}
+                alt=""
+                aria-hidden="true"
+                onAnimationEnd={() => setStarBurstId(0)}
+              />
+            )}
+          </>
+        )}
       )}
       {showCountdown && (
         <button
