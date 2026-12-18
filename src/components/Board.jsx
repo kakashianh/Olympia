@@ -16,7 +16,7 @@ export default function Board({ role, candidateId, onLogout }) {
   const [candidates, setCandidates] = useState(INITIAL_CANDIDATES)
   const [answeringId, setAnsweringId] = useState(null)
   const [isAnswerVisible, setIsAnswerVisible] = useState(false)
-  const [isScoreBarVisible, setIsScoreBarVisible] = useState(true)
+  const [isScoreBarVisible, setIsScoreBarVisible] = useState(false)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [gameRound, setGameRound] = useState(0)
   const [showWinner, setShowWinner] = useState(false)
@@ -90,6 +90,7 @@ export default function Board({ role, candidateId, onLogout }) {
         const nextRound = Number(payload?.round)
         if (!Number.isInteger(nextRound) || nextRound < 0 || nextRound > 4) return
         setGameRound(nextRound)
+        setIsScoreBarVisible(false)
         setShowWinner(Boolean(payload?.showWinner))
         if (nextRound !== 0) setIsRoundOneVideoOn(false)
         setAnsweringId(null)
@@ -288,6 +289,7 @@ export default function Board({ role, candidateId, onLogout }) {
     if (!isMc) return
     const nextRound = (gameRound % 4) + 1
     setGameRound(nextRound)
+    setIsScoreBarVisible(false)
     if (nextRound !== 0) setIsRoundOneVideoOn(false)
     setAnsweringId(null)
     setShowWinner(false)
