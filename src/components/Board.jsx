@@ -446,7 +446,7 @@ export default function Board({ role, candidateId, onLogout }) {
             ))}
           </div>
 
-          <div className={`stage-wrap${gameRound > 1 && gameRound < 4 ? ' round-two' : ''}`}>
+          <div className={`stage-wrap${gameRound > 1 && gameRound < 4 ? ' round-two' : ''}${isScoreBarVisible && (gameRound === 2 || gameRound === 3) ? ' has-round-question' : ''}`}>
             {isAnswerVisible ? (
               <AnswerFrame visible />
             ) : (
