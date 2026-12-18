@@ -19,15 +19,20 @@ export default function MainStage({ candidate, isWinner = false, stream, classNa
         <>
           <div className="stage-glow" aria-hidden="true" />
           <div className="stage-avatar">
-            <CameraFeed stream={stream} label={candidate?.name || 'Camera thí sinh'} showCrown={isWinner} />
+            <CameraFeed stream={stream} label={candidate?.id ? candidate.name : 'MC'} showCrown={isWinner} />
           </div>
           <div className="stage-caption">
-            {candidate ? (
+            {candidate?.id ? (
               <>
                 <span className="stage-label">{isWinner ? 'NHÀ VÔ ĐỊCH' : 'Thí sinh đang trả lời'}</span>
                 <strong className="stage-name">{candidate.name}</strong>
               </>
-            ) : <span className="stage-label">Chưa chọn thí sinh. MC bấm vào khung thí sinh để chọn.</span>}
+            ) : (
+              <>
+                <span className="stage-label">MC</span>
+                <strong className="stage-name">{candidate?.name || 'MC'}</strong>
+              </>
+            )}
           </div>
         </>
       )}
