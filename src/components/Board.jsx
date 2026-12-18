@@ -459,7 +459,7 @@ export default function Board({ role, candidateId, onLogout }) {
               />
             ) : gameRound === 1 || gameRound === 4 ? (
               <>
-                <MainStage candidate={gameRound === 4 && showWinner ? winner : answering} isWinner={gameRound === 4 && showWinner} stream={getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering)?.id}`)} videoUrl={isRoundOneVideoOn ? `${import.meta.env.BASE_URL}${({ 1: 'khoi_dong.mp4', 2: 'vtnv-vong2.mp4', 3: 'vong3.mp4', 4: 'vong4.mp4' })[gameRound]}` : ''} />
+                <MainStage candidate={(gameRound === 4 && showWinner ? winner : answering) || { name: MC_NAME }} isWinner={gameRound === 4 && showWinner} stream={(gameRound === 4 && showWinner ? winner : answering) ? getCameraStream(`candidate-${(gameRound === 4 && showWinner ? winner : answering).id}`) : getCameraStream('mc')} videoUrl={isRoundOneVideoOn ? `${import.meta.env.BASE_URL}${({ 1: 'khoi_dong.mp4', 2: 'vtnv-vong2.mp4', 3: 'vong3.mp4', 4: 'vong4.mp4' })[gameRound]}` : ''} />
                 {gameRound === 4 && showWinner && (
                   <div className="champion-fireworks" aria-hidden="true">
                     {['burst-one', 'burst-two', 'burst-three', 'burst-four'].map((burstClass) => (
@@ -494,7 +494,7 @@ export default function Board({ role, candidateId, onLogout }) {
             ) : (
               <>
                 {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} />}
-                <MainStage candidate={answering} stream={getCameraStream(`candidate-${answering?.id}`)} className={gameRound === 3 ? 'round-three-main-stage' : '' } videoUrl={isRoundOneVideoOn ? `${import.meta.env.BASE_URL}${({ 2: 'vtnv-vong2.mp4', 3: 'vong3.mp4' })[gameRound]}` : ''} />
+                <MainStage candidate={answering || { name: MC_NAME }} stream={answering ? getCameraStream(`candidate-${answering.id}`) : getCameraStream('mc')} className={gameRound === 3 ? 'round-three-main-stage' : '' } videoUrl={isRoundOneVideoOn ? `${import.meta.env.BASE_URL}${({ 2: 'vtnv-vong2.mp4', 3: 'vong3.mp4' })[gameRound]}` : ''} />
 
               </>
             )}
