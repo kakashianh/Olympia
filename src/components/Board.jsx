@@ -275,7 +275,8 @@ export default function Board({ role, candidateId, onLogout }) {
       setRealtimeStatus('CHANNEL_ERROR')
     }
   }
-  const currentQuestion = QUESTIONS[questionIndex]\n  const currentRoundThreeQuestion = ROUND_THREE_QUESTIONS[roundThreeQuestionIndex]
+  const currentQuestion = QUESTIONS[questionIndex]
+  const currentRoundThreeQuestion = ROUND_THREE_QUESTIONS[roundThreeQuestionIndex]
   const ROUND_NAMES = ['Khởi động', 'Vượt chướng ngại vật', 'Tăng tốc', 'Về đích']
 
   const answering = candidates.find((item) => item.id === answeringId) || null
