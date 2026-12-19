@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function QuestionPanel({ question, questionNumber, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerWindowOpen = false, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic, showVideoToggle, isRoundOneVideoOn, onToggleRoundOneVideo, gameRound = 0, isWelcomeRound = false }) {
+export default function QuestionPanel({ question, questionNumber, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerWindowOpen = false, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic, showVideoToggle, isRoundOneVideoOn, onToggleRoundOneVideo, showBellToggle, isBellEnabled, onToggleBell, gameRound = 0, isWelcomeRound = false }) {
   const [answerText, setAnswerText] = useState('')
   const [answerNotice, setAnswerNotice] = useState('')
 
@@ -17,6 +17,21 @@ export default function QuestionPanel({ question, questionNumber, isMc, isScoreB
           Bảng điều khiển câu hỏi{questionNumber ? ` — Câu ${questionNumber}` : ''}
         </span>}
         <div className="question-panel-actions">
+          {showBellToggle && (
+            <button
+              type="button"
+              className={`question-bell-toggle${isBellEnabled ? ' is-active' : ''}`}
+              onClick={onToggleBell}
+              aria-label={isBellEnabled ? 'Khóa chuông thí sinh' : 'Cho phép thí sinh bấm chuông'}
+              aria-pressed={isBellEnabled}
+              title={isBellEnabled ? 'Khóa chuông thí sinh' : 'Cho phép thí sinh bấm chuông'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                <path d="M10 21h4" />
+              </svg>
+            </button>
+          )}
           {!isWelcomeRound && <button
             type="button"
             className={`score-visibility-toggle${isScoreBarVisible ? ' is-visible' : ''}`}
