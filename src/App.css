@@ -2482,8 +2482,9 @@
   left: 10px;
   bottom: 8px;
   display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  justify-content: flex-end;
   gap: 3px;
   max-width: calc(100% - 20px);
   pointer-events: none;
