@@ -15,7 +15,7 @@ const CLUE_ANSWERS = {
 
 
 
-export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật', countdownToken = 0, onStartCountdown, revealedCells = [], clueStates = {}, onRevealCell, onClueAction }) {
+export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, onNextRoundThreeQuestion, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật', countdownToken = 0, onStartCountdown, revealedCells = [], clueStates = {}, onRevealCell, onClueAction }) {
   const handleClueCircleClick = (rowId, cellIndex, cellCount) => {
     if (!isMc) return
     if (cellIndex === 0) onClueAction?.(rowId, 'reveal_clue')
@@ -31,22 +31,46 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
   }
 
   if (round === 3) {
+    const questionData = question || {}
     return (
       <>
         <div className="round-three-score-bar">
-          <section className="frame round-three-question">
-          <h2>{roundTitle.toUpperCase()}</h2>
-          <p>{question}</p>
-          <button
-            type="button"
-            className={`round-three-timer${countdownToken ? ' is-running' : ''}`}
-            onClick={startRoundThreeCountdown}
-            disabled={!isMc}
-            aria-label="Bắt đầu hoặc chạy lại đồng hồ đếm ngược 30 giây"
-            title="Nhấn để bắt đầu hoặc đếm lại từ đầu"
+          <section
+            className={`frame round-three-question${isMc ? ' is-clickable' : ''}`}
+            onClick={() => isMc && onNextRoundThreeQuestion?.()}
+            role={isMc ? 'button' : undefined}
+            tabIndex={isMc ? 0 : undefined}
+            onKeyDown={isMc ? (event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                onNextRoundThreeQuestion?.()
+              }
+            } : undefined}
+            aria-label={isMc ? 'Chuyển sang câu hỏi Tăng tốc tiếp theo' : 'Câu hỏi Tăng tốc'}
           >
-            <span key={countdownToken} />
-          </button>
+            <h2>{roundTitle.toUpperCase()}</h2>
+            <p>{questionData.text}</p>
+            {questionData.type === 'image' && (
+              <img className="round-three-media" src={questionData.mediaUrl} alt="Hình ảnh câu hỏi" />
+            )}
+            {questionData.type === 'youtube' && (
+              <div className="round-three-media-wrap">
+                <iframe className="round-three-media" src={questionData.mediaUrl} title="Video câu hỏi" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+              </div>
+            )}
+            {questionData.type === 'video' && (
+              <video className="round-three-media" src={questionData.mediaUrl} controls playsInline preload="metadata" onClick={(event) => event.stopPropagation()} />
+            )}
+            <button
+              type="button"
+              className={`round-three-timer${countdownToken ? ' is-running' : ''}`}
+              onClick={(event) => { event.stopPropagation(); startRoundThreeCountdown() }}
+              disabled={!isMc}
+              aria-label="Bắt đầu hoặc chạy lại đồng hồ đếm ngược 30 giây"
+              title="Nhấn để bắt đầu hoặc đếm lại từ đầu"
+            >
+              <span key={countdownToken} />
+            </button>
           </section>
         </div>
         <div className="round-three-bottom-bar" aria-label="Khu vực nội dung bổ sung vòng Tăng tốc" />
