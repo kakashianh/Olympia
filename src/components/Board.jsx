@@ -75,7 +75,7 @@ export default function Board({ role, candidateId, onLogout }) {
   }, [remoteStreams, audioOutputEnabled])
 
   useEffect(() => {
-    if (gameRound !== 2 || !isAnswerVisible || !currentQuestion?.id) {
+    if (gameRound !== 2 || !isAnswerVisible || !QUESTIONS[questionIndex]?.id) {
       setRoundTwoAnswers([])
       setRoundTwoAnswersLoading(false)
       return
@@ -88,7 +88,7 @@ export default function Board({ role, candidateId, onLogout }) {
         .from('round_two_answers')
         .select('candidate_id, answer_text')
         .eq('round_number', 2)
-        .eq('question_key', currentQuestion.id)
+        .eq('question_key', QUESTIONS[questionIndex].id)
 
       if (cancelled) return
       if (error) {
