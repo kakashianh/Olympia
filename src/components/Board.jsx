@@ -102,7 +102,7 @@ export default function Board({ role, candidateId, onLogout }) {
 
     loadAnswers()
     return () => { cancelled = true }
-  }, [gameRound, isAnswerVisible, currentQuestion?.id])
+  }, [gameRound, isAnswerVisible, QUESTIONS[questionIndex]?.id])
 
   useEffect(() => {
     const channel = supabase
