@@ -16,6 +16,8 @@ export default function Board({ role, candidateId, onLogout }) {
   const [candidates, setCandidates] = useState(INITIAL_CANDIDATES)
   const [answeringId, setAnsweringId] = useState(null)
   const [isAnswerVisible, setIsAnswerVisible] = useState(false)
+  const [roundTwoAnswers, setRoundTwoAnswers] = useState([])
+  const [roundTwoAnswersLoading, setRoundTwoAnswersLoading] = useState(false)
   const [isScoreBarVisible, setIsScoreBarVisible] = useState(false)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [gameRound, setGameRound] = useState(0)
@@ -71,6 +73,36 @@ export default function Board({ role, candidateId, onLogout }) {
       if (audioOutputEnabled && stream) element.play().catch(() => {})
     }
   }, [remoteStreams, audioOutputEnabled])
+
+  useEffect(() => {
+    if (gameRound !== 2 || !isAnswerVisible || !currentQuestion?.id) {
+      setRoundTwoAnswers([])
+      setRoundTwoAnswersLoading(false)
+      return
+    }
+
+    let cancelled = false
+    const loadAnswers = async () => {
+      setRoundTwoAnswersLoading(true)
+      const { data, error } = await supabase
+        .from('round_two_answers')
+        .select('candidate_id, answer_text')
+        .eq('round_number', 2)
+        .eq('question_key', currentQuestion.id)
+
+      if (cancelled) return
+      if (error) {
+        console.error('[Olympia] Không thể tải câu trả lời vòng 2:', error)
+        setRoundTwoAnswers([])
+      } else {
+        setRoundTwoAnswers(data || [])
+      }
+      setRoundTwoAnswersLoading(false)
+    }
+
+    loadAnswers()
+    return () => { cancelled = true }
+  }, [gameRound, isAnswerVisible, currentQuestion?.id])
 
   useEffect(() => {
     const channel = supabase
@@ -448,7 +480,7 @@ export default function Board({ role, candidateId, onLogout }) {
 
           <div className={`stage-wrap${gameRound > 1 && gameRound < 4 ? ' round-two' : ''}${isScoreBarVisible && (gameRound === 2 || gameRound === 3) ? ' has-round-question' : ''}`}>
             {isAnswerVisible ? (
-              <AnswerFrame visible />
+              <AnswerFrame visible candidates={gameRound === 2 ? candidates : undefined} answers={gameRound === 2 ? roundTwoAnswers : undefined} loading={gameRound === 2 && roundTwoAnswersLoading} />
             ) : (
               <>
             {gameRound === 0 ? (
