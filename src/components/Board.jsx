@@ -18,6 +18,8 @@ export default function Board({ role, candidateId, onLogout }) {
   const [isAnswerVisible, setIsAnswerVisible] = useState(false)
   const [roundTwoAnswers, setRoundTwoAnswers] = useState([])
   const [roundTwoAnswersLoading, setRoundTwoAnswersLoading] = useState(false)
+  const [roundThreeAnswers, setRoundThreeAnswers] = useState([])
+  const [roundThreeAnswersLoading, setRoundThreeAnswersLoading] = useState(false)
   const [isScoreBarVisible, setIsScoreBarVisible] = useState(false)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [gameRound, setGameRound] = useState(0)
@@ -98,6 +100,36 @@ export default function Board({ role, candidateId, onLogout }) {
         setRoundTwoAnswers(data || [])
       }
       setRoundTwoAnswersLoading(false)
+    }
+
+    loadAnswers()
+    return () => { cancelled = true }
+  }, [gameRound, isAnswerVisible, QUESTIONS[questionIndex]?.id])
+
+  useEffect(() => {
+    if (gameRound !== 3 || !isAnswerVisible || !QUESTIONS[questionIndex]?.id) {
+      setRoundThreeAnswers([])
+      setRoundThreeAnswersLoading(false)
+      return
+    }
+
+    let cancelled = false
+    const loadAnswers = async () => {
+      setRoundThreeAnswersLoading(true)
+      const { data, error } = await supabase
+        .from('round_three_answers')
+        .select('candidate_id, answer_text')
+        .eq('round_number', 3)
+        .eq('question_key', QUESTIONS[questionIndex].id)
+
+      if (cancelled) return
+      if (error) {
+        console.error('[Olympia] Không thể tải câu trả lời vòng 3:', error)
+        setRoundThreeAnswers([])
+      } else {
+        setRoundThreeAnswers(data || [])
+      }
+      setRoundThreeAnswersLoading(false)
     }
 
     loadAnswers()
@@ -480,7 +512,7 @@ export default function Board({ role, candidateId, onLogout }) {
 
           <div className={`stage-wrap${gameRound > 1 && gameRound < 4 ? ' round-two' : ''}${isScoreBarVisible && (gameRound === 2 || gameRound === 3) ? ' has-round-question' : ''}`}>
             {isAnswerVisible ? (
-              <AnswerFrame visible candidates={gameRound === 2 ? candidates : undefined} answers={gameRound === 2 ? roundTwoAnswers : undefined} loading={gameRound === 2 && roundTwoAnswersLoading} />
+              <AnswerFrame visible candidates={gameRound === 2 || gameRound === 3 ? candidates : undefined} answers={gameRound === 2 ? roundTwoAnswers : gameRound === 3 ? roundThreeAnswers : undefined} loading={(gameRound === 2 && roundTwoAnswersLoading) || (gameRound === 3 && roundThreeAnswersLoading)} />
             ) : (
               <>
             {gameRound === 0 ? (
