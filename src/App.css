@@ -2448,14 +2448,14 @@
 .round-three-question.is-clickable { cursor: pointer; }
 .round-three-media-wrap {
   width: min(100%, 520px);
-  max-height: 38%;
+  max-height: 100%;
   margin-top: 12px;
   aspect-ratio: 16 / 9;
 }
 .round-three-media {
   display: block;
   width: min(100%, 520px);
-  max-height: 38%;
+  max-height: 100%;
   margin-top: 12px;
   border: 1px solid rgba(117, 207, 255, .55);
   border-radius: 8px;
