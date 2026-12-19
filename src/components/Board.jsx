@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { INITIAL_CANDIDATES, QUESTIONS, TIMER, MC_NAME } from '../data/candidates.js'
+import { INITIAL_CANDIDATES, QUESTIONS, ROUND_THREE_QUESTIONS, TIMER, MC_NAME } from '../data/candidates.js'
 import CandidateTile from './CandidateTile.jsx'
 import MainStage from './MainStage.jsx'
 import QuestionPanel from './QuestionPanel.jsx'
@@ -22,6 +22,7 @@ export default function Board({ role, candidateId, onLogout }) {
   const [roundThreeAnswersLoading, setRoundThreeAnswersLoading] = useState(false)
   const [isScoreBarVisible, setIsScoreBarVisible] = useState(false)
   const [questionIndex, setQuestionIndex] = useState(0)
+  const [roundThreeQuestionIndex, setRoundThreeQuestionIndex] = useState(0)
   const [gameRound, setGameRound] = useState(0)
   const [showWinner, setShowWinner] = useState(false)
   const [countdownToken, setCountdownToken] = useState(0)
@@ -120,7 +121,7 @@ export default function Board({ role, candidateId, onLogout }) {
         .from('round_three_answers')
         .select('candidate_id, answer_text')
         .eq('round_number', 3)
-        .eq('question_key', QUESTIONS[questionIndex].id)
+        .eq('question_key', ROUND_THREE_QUESTIONS[roundThreeQuestionIndex].id)
 
       if (cancelled) return
       if (error) {
@@ -145,6 +146,12 @@ export default function Board({ role, candidateId, onLogout }) {
         const nextIndex = Number(payload?.questionIndex)
         if (!Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= QUESTIONS.length) return
         setQuestionIndex(nextIndex)
+        setAnsweringId(null)
+      })
+      .on('broadcast', { event: 'round_three_question_changed' }, ({ payload }) => {
+        const nextIndex = Number(payload?.questionIndex)
+        if (!Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= ROUND_THREE_QUESTIONS.length) return
+        setRoundThreeQuestionIndex(nextIndex)
         setAnsweringId(null)
       })
       .on('broadcast', { event: 'visibility_changed' }, ({ payload }) => {
@@ -268,7 +275,7 @@ export default function Board({ role, candidateId, onLogout }) {
       setRealtimeStatus('CHANNEL_ERROR')
     }
   }
-  const currentQuestion = QUESTIONS[questionIndex]
+  const currentQuestion = QUESTIONS[questionIndex]\n  const currentRoundThreeQuestion = ROUND_THREE_QUESTIONS[roundThreeQuestionIndex]
   const ROUND_NAMES = ['Khởi động', 'Vượt chướng ngại vật', 'Tăng tốc', 'Về đích']
 
   const answering = candidates.find((item) => item.id === answeringId) || null
@@ -340,6 +347,14 @@ export default function Board({ role, candidateId, onLogout }) {
     setQuestionIndex(nextIndex)
     setAnsweringId(null)
     publishQuestionChange(nextIndex)
+  }
+
+  const goToNextRoundThreeQuestion = () => {
+    if (!isMc) return
+    const nextIndex = (roundThreeQuestionIndex + 1) % ROUND_THREE_QUESTIONS.length
+    setRoundThreeQuestionIndex(nextIndex)
+    setAnsweringId(null)
+    broadcast('round_three_question_changed', { questionIndex: nextIndex })
   }
 
   const selectQuestion = (index) => {
@@ -557,7 +572,7 @@ export default function Board({ role, candidateId, onLogout }) {
               </>
             ) : (
               <>
-                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={currentQuestion.text} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} />}
+                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={gameRound === 3 ? currentRoundThreeQuestion : currentQuestion} onNextRoundThreeQuestion={goToNextRoundThreeQuestion} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} />}
                 <MainStage candidate={answering || { name: MC_NAME }} stream={answering ? getCameraStream(`candidate-${answering.id}`) : getCameraStream('mc')} className={gameRound === 3 ? 'round-three-main-stage' : '' } videoUrl={isRoundOneVideoOn ? `${import.meta.env.BASE_URL}${({ 2: 'vtnv-vong2.mp4', 3: 'vong3.mp4' })[gameRound]}` : ''} />
 
               </>
