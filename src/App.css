@@ -2469,3 +2469,54 @@
   margin: 0;
 }
 .round-three-question > p { max-width: 100%; }
+
+
+/* Thẻ tên thí sinh bấm chuông, neo góc trái dưới khung câu hỏi gợi ý. */
+.round-two-clue {
+  position: relative;
+}
+
+.round-two-buzz-list {
+  position: absolute;
+  z-index: 4;
+  left: 10px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 3px;
+  max-width: calc(100% - 20px);
+  pointer-events: none;
+}
+
+.round-two-buzz-cell.score-cell {
+  display: flex;
+  width: auto;
+  min-width: 88px;
+  max-width: 100%;
+  justify-content: flex-start;
+  padding: 4px 10px;
+  border: 1px solid rgba(120, 200, 255, 0.58);
+  border-radius: 5px;
+  background: linear-gradient(100deg, rgba(8, 55, 112, 0.96), rgba(5, 31, 72, 0.96));
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.28);
+}
+
+.round-two-buzz-cell .score-cell-name {
+  font-size: clamp(11px, 1vw, 14px);
+}
+
+.bell {
+  cursor: pointer;
+  transition: filter 0.15s ease, border-color 0.15s ease;
+}
+
+.bell:not(:disabled):hover {
+  filter: brightness(1.2);
+  border-color: #65d9ff;
+}
+
+.bell:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
