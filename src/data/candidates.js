@@ -15,16 +15,16 @@ export const ROUND_THREE_QUESTIONS = [
   {
     id: 'r3-q2',
     type: 'image',
-    text: 'Quan sát hình ảnh và cho biết công trình kiến trúc nổi tiếng này nằm ở thành phố nào?',
+    text: 'Bức ảnh nổi tiếng này ghi lại hành tinh nào?',
     mediaUrl: 'https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg',
-    answer: 'Không gian / Trái Đất nhìn từ Apollo 17',
+    answer: 'Trái Đất',
   },
   {
     id: 'r3-q3',
     type: 'youtube',
-    text: 'Video ghi lại cảnh thiên nhiên nào?',
+    text: 'Nhân vật chính trong đoạn phim hoạt hình này là con vật gì?',
     mediaUrl: 'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ',
-    answer: 'Video minh họa Big Buck Bunny',
+    answer: 'Thỏ',
   },
   {
     id: 'r3-q4',
