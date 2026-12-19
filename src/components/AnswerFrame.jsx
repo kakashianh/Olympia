@@ -12,7 +12,7 @@ export default function AnswerFrame({ visible, candidates, answers, loading = fa
         return {
           id: candidate.id,
           name: candidate.name,
-          answer: submitted?.answer_text || (loading ? 'Đang tải...' : 'Chưa trả lời'),
+          answer: submitted ? submitted.answer_text : '',
           score: Number(candidate.score || 0).toFixed(2),
         }
       })
