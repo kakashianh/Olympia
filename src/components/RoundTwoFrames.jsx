@@ -15,7 +15,7 @@ const CLUE_ANSWERS = {
 
 
 
-export default function RoundTwoFrames({ candidates, question, backgroundImage, isMc = false, onNextRoundThreeQuestion, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật', countdownToken = 0, onStartCountdown, revealedCells = [], clueStates = {}, onRevealCell, onClueAction }) {
+export default function RoundTwoFrames({ candidates, buzzedCandidateIds = [], question, backgroundImage, isMc = false, onNextRoundThreeQuestion, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật', countdownToken = 0, onStartCountdown, revealedCells = [], clueStates = {}, onRevealCell, onClueAction }) {
   const handleClueCircleClick = (rowId, cellIndex, cellCount) => {
     if (!isMc) return
     if (cellIndex === 0) onClueAction?.(rowId, 'reveal_clue')
@@ -161,6 +161,18 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
       <section className="frame round-two-panel round-two-clue">
         <h2>{round === 2 ? "CÂU HỎI GỢI Ý" : "NỘI DUNG VÒNG THI"}</h2>
         <p>{question?.text ?? question}</p>
+        {round === 2 && buzzedCandidateIds.length > 0 && (
+          <div className="round-two-buzz-list" aria-label="Thứ tự thí sinh bấm chuông">
+            {buzzedCandidateIds.map((id) => {
+              const candidate = candidates.find((item) => item.id === id)
+              return candidate ? (
+                <button type="button" className="score-cell round-two-buzz-cell" key={id} disabled>
+                  <span className="score-cell-name">{candidate.name}</span>
+                </button>
+              ) : null
+            })}
+          </div>
+        )}
         <button
           type="button"
           className={`round-two-clue-timer${countdownToken ? " is-running" : ""}`}
