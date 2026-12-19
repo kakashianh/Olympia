@@ -105,10 +105,10 @@ export default function Board({ role, candidateId, onLogout }) {
 
     loadAnswers()
     return () => { cancelled = true }
-  }, [gameRound, isAnswerVisible, QUESTIONS[questionIndex]?.id])
+  }, [gameRound, isAnswerVisible, ROUND_THREE_QUESTIONS[roundThreeQuestionIndex]?.id])
 
   useEffect(() => {
-    if (gameRound !== 3 || !isAnswerVisible || !QUESTIONS[questionIndex]?.id) {
+    if (gameRound !== 3 || !isAnswerVisible || !ROUND_THREE_QUESTIONS[roundThreeQuestionIndex]?.id) {
       setRoundThreeAnswers([])
       setRoundThreeAnswersLoading(false)
       return
