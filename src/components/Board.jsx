@@ -26,6 +26,7 @@ export default function Board({ role, candidateId, onLogout }) {
   const [gameRound, setGameRound] = useState(0)
   const [showWinner, setShowWinner] = useState(false)
   const [countdownToken, setCountdownToken] = useState(0)
+  const [answerWindowUntil, setAnswerWindowUntil] = useState(0)
   const [revealedCells, setRevealedCells] = useState([])
   const [clueStates, setClueStates] = useState({
     1: { revealed: false, brown: false },
@@ -147,12 +148,14 @@ export default function Board({ role, candidateId, onLogout }) {
         if (!Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= QUESTIONS.length) return
         setQuestionIndex(nextIndex)
         setAnsweringId(null)
+        setAnswerWindowUntil(0)
       })
       .on('broadcast', { event: 'round_three_question_changed' }, ({ payload }) => {
         const nextIndex = Number(payload?.questionIndex)
         if (!Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= ROUND_THREE_QUESTIONS.length) return
         setRoundThreeQuestionIndex(nextIndex)
         setAnsweringId(null)
+        setAnswerWindowUntil(0)
       })
       .on('broadcast', { event: 'visibility_changed' }, ({ payload }) => {
         if (typeof payload?.visible === 'boolean') setIsScoreBarVisible(payload.visible)
@@ -161,6 +164,7 @@ export default function Board({ role, candidateId, onLogout }) {
         const nextRound = Number(payload?.round)
         if (!Number.isInteger(nextRound) || nextRound < 0 || nextRound > 4) return
         setGameRound(nextRound)
+        setAnswerWindowUntil(0)
         setIsScoreBarVisible(false)
         setShowWinner(Boolean(payload?.showWinner))
         if (nextRound !== 0) setIsRoundOneVideoOn(false)
@@ -176,11 +180,15 @@ export default function Board({ role, candidateId, onLogout }) {
         const token = Number(payload?.token)
         if (Number.isFinite(token)) {
           setCountdownToken(token)
-          playCountdownSound(Number(payload?.round))
+          const round = Number(payload?.round)
+          const duration = round === 2 ? 15000 : round === 3 ? 30000 : 0
+          setAnswerWindowUntil(duration ? token + duration : 0)
+          playCountdownSound(round)
         }
       })
       .on('broadcast', { event: 'countdown_reset' }, () => {
         setCountdownToken(0)
+        setAnswerWindowUntil(0)
       })
       .on('broadcast', { event: 'round_video_changed' }, ({ payload }) => {
         setIsRoundOneVideoOn(Boolean(payload?.visible))
@@ -239,6 +247,17 @@ export default function Board({ role, candidateId, onLogout }) {
       supabase.removeChannel(channel)
     }
   }, [roomCode])
+
+  useEffect(() => {
+    if (!answerWindowUntil) return undefined
+    const remaining = answerWindowUntil - Date.now()
+    if (remaining <= 0) {
+      setAnswerWindowUntil(0)
+      return undefined
+    }
+    const timeout = window.setTimeout(() => setAnswerWindowUntil(0), remaining)
+    return () => window.clearTimeout(timeout)
+  }, [answerWindowUntil])
 
   const broadcast = async (event, payload) => {
     if (!isMc || !channelRef.current) return
@@ -347,6 +366,7 @@ export default function Board({ role, candidateId, onLogout }) {
     const nextIndex = (questionIndex + 1) % QUESTIONS.length
     setQuestionIndex(nextIndex)
     setAnsweringId(null)
+    setAnswerWindowUntil(0)
     publishQuestionChange(nextIndex)
   }
 
@@ -355,6 +375,7 @@ export default function Board({ role, candidateId, onLogout }) {
     const nextIndex = (roundThreeQuestionIndex + 1) % ROUND_THREE_QUESTIONS.length
     setRoundThreeQuestionIndex(nextIndex)
     setAnsweringId(null)
+    setAnswerWindowUntil(0)
     broadcast('round_three_question_changed', { questionIndex: nextIndex })
   }
 
@@ -362,6 +383,7 @@ export default function Board({ role, candidateId, onLogout }) {
     if (!isMc || index < 0 || index >= QUESTIONS.length) return
     setQuestionIndex(index)
     setAnsweringId(null)
+    setAnswerWindowUntil(0)
     publishQuestionChange(index)
   }
 
@@ -391,7 +413,9 @@ export default function Board({ role, candidateId, onLogout }) {
   const startCountdown = () => {
     if (!isMc) return
     const token = Date.now()
+    const duration = gameRound === 2 ? 15000 : gameRound === 3 ? 30000 : 0
     setCountdownToken(token)
+    setAnswerWindowUntil(duration ? token + duration : 0)
     playCountdownSound(gameRound)
     broadcast('countdown_started', { token, round: gameRound })
   }
@@ -461,7 +485,7 @@ export default function Board({ role, candidateId, onLogout }) {
           <button type="button" className="audio-control-btn" onClick={toggleCamera}>
             {cameraEnabled ? 'Tắt camera' : 'Bật camera'}
           </button>
-          <button type="button" className="logout-btn" onClick={onLogout}>
+          <button type="button" className="logout-btn" onClick={onLogout} disabled>
             Đổi vai trò
           </button>
         </div>
@@ -599,6 +623,7 @@ export default function Board({ role, candidateId, onLogout }) {
             isMc={isMc}
             isScoreBarVisible={isScoreBarVisible}
             isRoundTwo={gameRound === 2 || gameRound === 3}
+            isAnswerWindowOpen={Boolean(answerWindowUntil && Date.now() < answerWindowUntil)}
             onToggleScoreBar={toggleScoreBar}
             isAnswerVisible={isAnswerVisible}
             onToggleAnswer={toggleAnswerFrame}
