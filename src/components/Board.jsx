@@ -28,6 +28,7 @@ export default function Board({ role, candidateId, onLogout }) {
   const [countdownToken, setCountdownToken] = useState(0)
   const [answerWindowUntil, setAnswerWindowUntil] = useState(0)
   const [buzzedCandidateIds, setBuzzedCandidateIds] = useState([])
+  const [isBellEnabled, setIsBellEnabled] = useState(false)
   const [revealedCells, setRevealedCells] = useState([])
   const [clueStates, setClueStates] = useState({
     1: { revealed: false, brown: false },
@@ -152,6 +153,9 @@ export default function Board({ role, candidateId, onLogout }) {
         setAnswerWindowUntil(0)
         setBuzzedCandidateIds([])
       })
+      .on('broadcast', { event: 'bell_permission_changed' }, ({ payload }) => {
+        if (typeof payload?.enabled === 'boolean') setIsBellEnabled(payload.enabled)
+      })
       .on('broadcast', { event: 'candidate_buzzed' }, ({ payload }) => {
         const id = Number(payload?.candidateId)
         if (!INITIAL_CANDIDATES.some((candidate) => candidate.id === id)) return
@@ -171,6 +175,7 @@ export default function Board({ role, candidateId, onLogout }) {
         const nextRound = Number(payload?.round)
         if (!Number.isInteger(nextRound) || nextRound < 0 || nextRound > 4) return
         setGameRound(nextRound)
+        setIsBellEnabled(false)
         setBuzzedCandidateIds([])
         setAnswerWindowUntil(0)
         setIsScoreBarVisible(false)
@@ -326,8 +331,15 @@ export default function Board({ role, candidateId, onLogout }) {
     broadcast('answering_changed', { candidateId: id })
   }
 
+  const toggleBellPermission = () => {
+    if (!isMc || ![1, 4].includes(gameRound)) return
+    const enabled = !isBellEnabled
+    setIsBellEnabled(enabled)
+    broadcast('bell_permission_changed', { enabled })
+  }
+
   const buzzIn = async () => {
-    if (isMc || ![1, 2, 4].includes(gameRound) || !candidateId || buzzedCandidateIds.includes(Number(candidateId))) return
+    if (isMc || ![1, 2, 4].includes(gameRound) || ([1, 4].includes(gameRound) && !isBellEnabled) || !candidateId || buzzedCandidateIds.includes(Number(candidateId))) return
     const id = Number(candidateId)
     if (!INITIAL_CANDIDATES.some((candidate) => candidate.id === id)) return
     setBuzzedCandidateIds((current) => current.includes(id) ? current : [...current, id])
@@ -655,13 +667,16 @@ export default function Board({ role, candidateId, onLogout }) {
             showAnswerToggle={gameRound === 2 || gameRound === 3}
             showMusicToggle={gameRound === 1 && isMc}
             showVideoToggle={isMc && gameRound >= 0 && gameRound <= 4}
+            showBellToggle={isMc && [1, 4].includes(gameRound)}
+            isBellEnabled={isBellEnabled}
+            onToggleBell={toggleBellPermission}
             isRoundOneVideoOn={isRoundOneVideoOn}
             onToggleRoundOneVideo={toggleRoundVideo}
             isRoundOneMusicOn={isRoundOneMusicOn}
             onToggleRoundOneMusic={toggleRoundOneMusic}
           />}
           {!isMc && [1, 2, 4].includes(gameRound) && (
-            <button type="button" className="frame bell" onClick={buzzIn} disabled={buzzedCandidateIds.includes(Number(candidateId))} aria-label="Bấm chuông giành quyền trả lời" aria-pressed={buzzedCandidateIds.includes(Number(candidateId))} title={buzzedCandidateIds.includes(Number(candidateId)) ? 'Bạn đã bấm chuông' : 'Bấm chuông'}>
+            <button type="button" className="frame bell" onClick={buzzIn} disabled={buzzedCandidateIds.includes(Number(candidateId)) || ([1, 4].includes(gameRound) && !isBellEnabled)} aria-label="Bấm chuông giành quyền trả lời" aria-pressed={buzzedCandidateIds.includes(Number(candidateId))} title={buzzedCandidateIds.includes(Number(candidateId)) ? 'Bạn đã bấm chuông' : ([1, 4].includes(gameRound) && !isBellEnabled) ? 'MC chưa cho phép bấm chuông' : 'Bấm chuông'}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
                 <path d="M10 21h4" />
