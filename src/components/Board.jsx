@@ -389,6 +389,7 @@ export default function Board({ role, candidateId, onLogout }) {
     setQuestionIndex(nextIndex)
     setAnsweringId(null)
     setAnswerWindowUntil(0)
+    setBuzzedCandidateIds([])
     publishQuestionChange(nextIndex)
   }
 
@@ -406,6 +407,7 @@ export default function Board({ role, candidateId, onLogout }) {
     setQuestionIndex(index)
     setAnsweringId(null)
     setAnswerWindowUntil(0)
+    setBuzzedCandidateIds([])
     publishQuestionChange(index)
   }
 
@@ -413,6 +415,7 @@ export default function Board({ role, candidateId, onLogout }) {
     if (!isMc) return
     const nextRound = (gameRound % 4) + 1
     setGameRound(nextRound)
+    setBuzzedCandidateIds([])
     setIsScoreBarVisible(false)
     if (nextRound !== 0) setIsRoundOneVideoOn(false)
     setAnsweringId(null)
