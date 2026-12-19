@@ -1352,7 +1352,7 @@
   inset: 0;
   min-width: 0;
   min-height: 0;
-  padding: 22px 75px 34px;
+  padding: 22px 75px 34px 24px;
   overflow: hidden;
   border: 1px solid #168bd0;
   border-radius: 6px;
