@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function QuestionPanel({ question, questionNumber, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic, showVideoToggle, isRoundOneVideoOn, onToggleRoundOneVideo, gameRound = 0, isWelcomeRound = false }) {
+export default function QuestionPanel({ question, questionNumber, isMc, isScoreBarVisible, onToggleScoreBar, isRoundTwo, isAnswerWindowOpen = false, isAnswerVisible, onToggleAnswer, showAnswerToggle, showMusicToggle, isRoundOneMusicOn, onToggleRoundOneMusic, showVideoToggle, isRoundOneVideoOn, onToggleRoundOneVideo, gameRound = 0, isWelcomeRound = false }) {
   const [answerText, setAnswerText] = useState('')
   const [answerNotice, setAnswerNotice] = useState('')
 
@@ -72,7 +72,7 @@ export default function QuestionPanel({ question, questionNumber, isMc, isScoreB
             placeholder="Nhập câu trả lời..."
             aria-label="Nhập câu trả lời"
           />
-          <button type="submit" aria-label="Gửi câu trả lời" title="Gửi câu trả lời" disabled={!answerText.trim()}>
+          <button type="submit" aria-label="Gửi câu trả lời" title="Gửi câu trả lời" disabled={!answerText.trim() || !isAnswerWindowOpen}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M22 2 11 13" />
               <path d="m22 2-7 20-4-9-9-4Z" />
