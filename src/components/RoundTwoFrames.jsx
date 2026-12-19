@@ -55,11 +55,11 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
             )}
             {questionData.type === 'youtube' && (
               <div className="round-three-media-wrap">
-                <iframe className="round-three-media" src={countdownToken ? `${questionData.mediaUrl}?autoplay=1&controls=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1` : questionData.mediaUrl} title="Video câu hỏi" allow="autoplay; encrypted-media; picture-in-picture" />
+                <iframe className="round-three-media" src={countdownToken ? `${questionData.mediaUrl}${questionData.mediaUrl.includes("?") ? "&" : "?"}autoplay=1&mute=1&controls=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1` : questionData.mediaUrl} title="Video câu hỏi" allow="autoplay; encrypted-media; picture-in-picture" />
               </div>
             )}
             {questionData.type === 'video' && (
-              <video className="round-three-media" src={questionData.mediaUrl} autoPlay={Boolean(countdownToken)} playsInline preload="metadata" controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture onClick={(event) => event.stopPropagation()} />
+              <video className="round-three-media" src={questionData.mediaUrl} autoPlay={Boolean(countdownToken)} muted playsInline preload="metadata" controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture onClick={(event) => event.stopPropagation()} />
             )}
             <button
               type="button"
