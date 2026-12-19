@@ -27,6 +27,7 @@ export default function Board({ role, candidateId, onLogout }) {
   const [showWinner, setShowWinner] = useState(false)
   const [countdownToken, setCountdownToken] = useState(0)
   const [answerWindowUntil, setAnswerWindowUntil] = useState(0)
+  const [buzzedCandidateIds, setBuzzedCandidateIds] = useState([])
   const [revealedCells, setRevealedCells] = useState([])
   const [clueStates, setClueStates] = useState({
     1: { revealed: false, brown: false },
@@ -149,6 +150,12 @@ export default function Board({ role, candidateId, onLogout }) {
         setQuestionIndex(nextIndex)
         setAnsweringId(null)
         setAnswerWindowUntil(0)
+        setBuzzedCandidateIds([])
+      })
+      .on('broadcast', { event: 'candidate_buzzed' }, ({ payload }) => {
+        const id = Number(payload?.candidateId)
+        if (!INITIAL_CANDIDATES.some((candidate) => candidate.id === id)) return
+        setBuzzedCandidateIds((current) => current.includes(id) ? current : [...current, id])
       })
       .on('broadcast', { event: 'round_three_question_changed' }, ({ payload }) => {
         const nextIndex = Number(payload?.questionIndex)
@@ -164,6 +171,7 @@ export default function Board({ role, candidateId, onLogout }) {
         const nextRound = Number(payload?.round)
         if (!Number.isInteger(nextRound) || nextRound < 0 || nextRound > 4) return
         setGameRound(nextRound)
+        setBuzzedCandidateIds([])
         setAnswerWindowUntil(0)
         setIsScoreBarVisible(false)
         setShowWinner(Boolean(payload?.showWinner))
@@ -316,6 +324,20 @@ export default function Board({ role, candidateId, onLogout }) {
     if (!isMc) return
     setAnsweringId(id)
     broadcast('answering_changed', { candidateId: id })
+  }
+
+  const buzzIn = async () => {
+    if (isMc || gameRound !== 2 || !candidateId || buzzedCandidateIds.includes(Number(candidateId))) return
+    const id = Number(candidateId)
+    if (!INITIAL_CANDIDATES.some((candidate) => candidate.id === id)) return
+    setBuzzedCandidateIds((current) => current.includes(id) ? current : [...current, id])
+    if (!channelRef.current) return
+    const result = await channelRef.current.send({
+      type: 'broadcast',
+      event: 'candidate_buzzed',
+      payload: { candidateId: id },
+    })
+    if (result !== 'ok') console.error('[Olympia Realtime] candidate_buzzed failed:', result)
   }
 
   const revealRoundTwoCell = (number) => {
@@ -597,7 +619,7 @@ export default function Board({ role, candidateId, onLogout }) {
               </>
             ) : (
               <>
-                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} question={gameRound === 3 ? currentRoundThreeQuestion : currentQuestion} onNextRoundThreeQuestion={goToNextRoundThreeQuestion} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} />}
+                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} buzzedCandidateIds={buzzedCandidateIds} question={gameRound === 3 ? currentRoundThreeQuestion : currentQuestion} onNextRoundThreeQuestion={goToNextRoundThreeQuestion} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} />}
                 <MainStage candidate={answering || { name: MC_NAME }} stream={answering ? getCameraStream(`candidate-${answering.id}`) : getCameraStream('mc')} className={gameRound === 3 ? 'round-three-main-stage' : '' } videoUrl={isRoundOneVideoOn ? `${import.meta.env.BASE_URL}${({ 2: 'vtnv-vong2.mp4', 3: 'vong3.mp4' })[gameRound]}` : ''} />
 
               </>
@@ -636,12 +658,12 @@ export default function Board({ role, candidateId, onLogout }) {
             onToggleRoundOneMusic={toggleRoundOneMusic}
           />}
           {!isMc && gameRound === 2 && (
-            <div className="frame bell" aria-label="Thông báo">
+            <button type="button" className="frame bell" onClick={buzzIn} disabled={buzzedCandidateIds.includes(Number(candidateId))} aria-label="Bấm chuông giành quyền trả lời" aria-pressed={buzzedCandidateIds.includes(Number(candidateId))} title={buzzedCandidateIds.includes(Number(candidateId)) ? 'Bạn đã bấm chuông' : 'Bấm chuông'}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
                 <path d="M10 21h4" />
               </svg>
-            </div>
+            </button>
           )}
           <McPanel
             stream={getCameraStream('mc')}
