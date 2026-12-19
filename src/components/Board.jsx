@@ -327,7 +327,7 @@ export default function Board({ role, candidateId, onLogout }) {
   }
 
   const buzzIn = async () => {
-    if (isMc || ![1, 2, 3].includes(gameRound) || !candidateId || buzzedCandidateIds.includes(Number(candidateId))) return
+    if (isMc || ![1, 2, 4].includes(gameRound) || !candidateId || buzzedCandidateIds.includes(Number(candidateId))) return
     const id = Number(candidateId)
     if (!INITIAL_CANDIDATES.some((candidate) => candidate.id === id)) return
     setBuzzedCandidateIds((current) => current.includes(id) ? current : [...current, id])
@@ -660,7 +660,7 @@ export default function Board({ role, candidateId, onLogout }) {
             isRoundOneMusicOn={isRoundOneMusicOn}
             onToggleRoundOneMusic={toggleRoundOneMusic}
           />}
-          {!isMc && [1, 2, 3].includes(gameRound) && (
+          {!isMc && [1, 2, 4].includes(gameRound) && (
             <button type="button" className="frame bell" onClick={buzzIn} disabled={buzzedCandidateIds.includes(Number(candidateId))} aria-label="Bấm chuông giành quyền trả lời" aria-pressed={buzzedCandidateIds.includes(Number(candidateId))} title={buzzedCandidateIds.includes(Number(candidateId)) ? 'Bạn đã bấm chuông' : 'Bấm chuông'}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
