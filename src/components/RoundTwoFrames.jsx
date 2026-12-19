@@ -160,7 +160,7 @@ export default function RoundTwoFrames({ candidates, question, backgroundImage, 
 
       <section className="frame round-two-panel round-two-clue">
         <h2>{round === 2 ? "CÂU HỎI GỢI Ý" : "NỘI DUNG VÒNG THI"}</h2>
-        <p>{question}</p>
+        <p>{question?.text ?? question}</p>
         <button
           type="button"
           className={`round-two-clue-timer${countdownToken ? " is-running" : ""}`}
