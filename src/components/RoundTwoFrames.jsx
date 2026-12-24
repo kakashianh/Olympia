@@ -15,7 +15,7 @@ const CLUE_ANSWERS = {
 
 
 
-export default function RoundTwoFrames({ candidates, buzzedCandidateIds = [], question, backgroundImage, isMc = false, onNextRoundThreeQuestion, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật', countdownToken = 0, onStartCountdown, revealedCells = [], clueStates = {}, onRevealCell, onClueAction, isRoundTwoQuestionVisible = false }) {
+export default function RoundTwoFrames({ candidates, buzzedCandidateIds = [], question, backgroundImage, isMc = false, onNextRoundThreeQuestion, onSelectQuestion, round = 2, roundTitle = 'Vượt chướng ngại vật', countdownToken = 0, onStartCountdown, revealedCells = [], clueStates = {}, onRevealCell, onClueAction, isRoundTwoQuestionVisible = false, activeQuestionIndex = -1 }) {
   const handleClueCircleClick = (rowId, cellIndex, cellCount) => {
     if (!isMc) return
     if (cellIndex === 0) onClueAction?.(rowId, 'reveal_clue')
@@ -118,7 +118,7 @@ export default function RoundTwoFrames({ candidates, buzzedCandidateIds = [], qu
                   const clueState = clueStates[row.id]
                   return (
                     <span
-                      className={['obstacle-circle', row.color, isRoundTwoQuestionVisible ? 'is-highlighted' : '', clueState.brown ? 'is-brown' : '', clueState.revealed ? 'has-letter' : ''].filter(Boolean).join(' ')}
+                      className={['obstacle-circle', row.color, isRoundTwoQuestionVisible && activeQuestionIndex === row.id - 1 ? 'is-highlighted' : '', clueState.brown ? 'is-brown' : '', clueState.revealed ? 'has-letter' : ''].filter(Boolean).join(' ')}
                       style={clueState.revealed ? {
                         background: '#c58a49',
                         boxShadow: 'none',
@@ -148,7 +148,7 @@ export default function RoundTwoFrames({ candidates, buzzedCandidateIds = [], qu
                   className="obstacle-row-number"
                   onClick={() => onSelectQuestion?.(row.id - 1)}
                   disabled={!isMc}
-                  aria-label={`Hiện hoặc ẩn câu hỏi gợi ý số ${row.id}`} title={isRoundTwoQuestionVisible && question?.id === row.id ? 'Ẩn câu hỏi gợi ý' : 'Hiện câu hỏi gợi ý'}
+                  aria-label={`Hiện hoặc ẩn câu hỏi gợi ý số ${row.id}`} title={isRoundTwoQuestionVisible && activeQuestionIndex === row.id - 1 ? 'Ẩn câu hỏi gợi ý' : 'Hiện câu hỏi gợi ý'}
                 >
                   <strong>{row.id}</strong>
                 </button>
