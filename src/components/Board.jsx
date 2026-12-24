@@ -21,6 +21,7 @@ export default function Board({ role, candidateId, onLogout }) {
   const [roundThreeAnswers, setRoundThreeAnswers] = useState([])
   const [roundThreeAnswersLoading, setRoundThreeAnswersLoading] = useState(false)
   const [isScoreBarVisible, setIsScoreBarVisible] = useState(false)
+  const [isRoundTwoQuestionVisible, setIsRoundTwoQuestionVisible] = useState(false)
   const [isAnswerRevealVisible, setIsAnswerRevealVisible] = useState(false)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [roundThreeQuestionIndex, setRoundThreeQuestionIndex] = useState(0)
@@ -173,6 +174,9 @@ export default function Board({ role, candidateId, onLogout }) {
       .on('broadcast', { event: 'answer_reveal_changed' }, ({ payload }) => {
         setIsAnswerRevealVisible(Boolean(payload?.visible))
       })
+      .on('broadcast', { event: 'round_two_question_visibility_changed' }, ({ payload }) => {
+        setIsRoundTwoQuestionVisible(Boolean(payload?.visible))
+      })
       .on('broadcast', { event: 'visibility_changed' }, ({ payload }) => {
         if (typeof payload?.visible === 'boolean') setIsScoreBarVisible(payload.visible)
       })
@@ -184,6 +188,7 @@ export default function Board({ role, candidateId, onLogout }) {
         setBuzzedCandidateIds([])
         setAnswerWindowUntil(0)
         setIsScoreBarVisible(false)
+        setIsRoundTwoQuestionVisible(false)
         setShowWinner(Boolean(payload?.showWinner))
         if (nextRound !== 0) setIsRoundOneVideoOn(false)
         setAnsweringId(null)
@@ -429,7 +434,16 @@ export default function Board({ role, candidateId, onLogout }) {
 
   const selectQuestion = (index) => {
     if (!isMc || index < 0 || index >= QUESTIONS.length) return
+    if (gameRound === 2 && index === questionIndex && isRoundTwoQuestionVisible) {
+      setIsRoundTwoQuestionVisible(false)
+      broadcast('round_two_question_visibility_changed', { visible: false })
+      return
+    }
     setQuestionIndex(index)
+    if (gameRound === 2) {
+      setIsRoundTwoQuestionVisible(true)
+      broadcast('round_two_question_visibility_changed', { visible: true })
+    }
     setIsAnswerRevealVisible(false)
     broadcast('answer_reveal_changed', { visible: false })
     setAnsweringId(null)
@@ -459,6 +473,10 @@ export default function Board({ role, candidateId, onLogout }) {
     if (!isMc) return
     const visible = !isScoreBarVisible
     setIsScoreBarVisible(visible)
+    if (!visible && gameRound === 2) {
+      setIsRoundTwoQuestionVisible(false)
+      broadcast('round_two_question_visibility_changed', { visible: false })
+    }
     broadcast('visibility_changed', { visible })
   }
 
@@ -653,7 +671,7 @@ export default function Board({ role, candidateId, onLogout }) {
               </>
             ) : (
               <>
-                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} buzzedCandidateIds={buzzedCandidateIds} question={gameRound === 3 ? currentRoundThreeQuestion : currentQuestion} onNextRoundThreeQuestion={goToNextRoundThreeQuestion} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} />}
+                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} buzzedCandidateIds={buzzedCandidateIds} question={gameRound === 3 ? currentRoundThreeQuestion : currentQuestion} onNextRoundThreeQuestion={goToNextRoundThreeQuestion} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} isRoundTwoQuestionVisible={gameRound === 2 && isRoundTwoQuestionVisible} />}
                 <MainStage candidate={answering || { name: MC_NAME }} stream={answering ? getCameraStream(`candidate-${answering.id}`) : getCameraStream('mc')} className={gameRound === 3 ? 'round-three-main-stage' : '' } videoUrl={isRoundOneVideoOn ? `${import.meta.env.BASE_URL}${({ 2: 'vtnv-vong2.mp4', 3: 'vong3.mp4' })[gameRound]}` : ''} />
 
               </>
@@ -667,6 +685,7 @@ export default function Board({ role, candidateId, onLogout }) {
           {isMc && gameRound !== 0 && (
             <ControlPanel
               candidates={candidates}
+              onAddScore={addScore}
               answeringId={answeringId}
               onSelect={selectCandidate}
               onReset={reset}
