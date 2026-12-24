@@ -391,10 +391,10 @@ export default function Board({ role, candidateId, onLogout }) {
     }
   }
 
-  const addScore = (id) => {
+  const addScore = (id, points = 5) => {
     if (!isMc) return
     setCandidates((list) => {
-      const next = list.map((item) => (item.id === id ? { ...item, score: item.score + 5 } : item))
+      const next = list.map((item) => (item.id === id ? { ...item, score: item.score + points } : item))
       publishScores(next)
       return next
     })
@@ -645,6 +645,7 @@ export default function Board({ role, candidateId, onLogout }) {
                   countdownToken={countdownToken}
                   onStartCountdown={startCountdown}
                   questionIndex={questionIndex}
+                  round={gameRound}
                   onRevealAnswer={revealCurrentAnswer}
                   revealedAnswer={currentQuestion.answer}
                   isAnswerRevealVisible={gameRound === 1 && isAnswerRevealVisible}
