@@ -1,4 +1,4 @@
-export default function ControlPanel({ candidates, answeringId, onSelect, onReset }) {
+export default function ControlPanel({ candidates, answeringId, onSelect, onAddScore, onReset }) {
   return (
     <div className="frame control-panel">
       <div className="control-head">
@@ -13,7 +13,7 @@ export default function ControlPanel({ candidates, answeringId, onSelect, onRese
             key={candidate.id}
             type="button"
             className={`control-btn${candidate.id === answeringId ? ' is-active' : ''}`}
-            onClick={() => onSelect(candidate.id)}
+            onClick={() => { onSelect(candidate.id); onAddScore?.(candidate.id, 10) }}
           >
             <span>{index + 1}. {candidate.name}</span>
             <span className="control-btn-score">{candidate.score}</span>
@@ -21,7 +21,7 @@ export default function ControlPanel({ candidates, answeringId, onSelect, onRese
         ))}
       </div>
 
-      <p className="control-note">Bấm vào ô điểm trong khung xanh để cộng 5 điểm.</p>
+      <p className="control-note">Bấm vào ô điểm trong khung xanh để cộng 10 điểm.</p>
 
       <button type="button" className="control-reset" onClick={onReset}>
         Đặt lại điểm
