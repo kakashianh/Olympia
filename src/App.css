@@ -2527,3 +2527,10 @@
 .stage-wrap:not(.round-two) > .score-bar:not(.is-finish-score-bar) {
   bottom: 80px;
 }
+
+
+/* Vòng 2: làm nổi nhẹ các quả cầu xanh khi câu hỏi gợi ý đang được mở. */
+.obstacle-circle.blue.is-highlighted:not(.has-letter):not(.is-brown) {
+  filter: brightness(1.12);
+  box-shadow: inset 0 0 0 2px rgba(150, 225, 255, .42), 0 0 7px rgba(58, 177, 255, .42);
+}
