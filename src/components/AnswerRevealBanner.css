@@ -1,0 +1,77 @@
+/* Banner đáp án: dải xanh góc cạnh theo đồ họa Olympia. */
+.answer-reveal-banner {
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  width: 93%;
+  min-width: 0;
+  height: 68px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(90deg, #06152d, #173b60 55%, #0a2345);
+  border: 1px solid rgba(98, 197, 255, .8);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .45);
+}
+
+.answer-reveal-banner__backdrop {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 74% 110%, rgba(96, 142, 174, .45), transparent 50%),
+    linear-gradient(125deg, #081b37, #203b59 55%, #101e35);
+}
+
+.answer-reveal-banner__ribbon {
+  position: absolute;
+  z-index: -1;
+  top: 7px;
+  right: 8px;
+  bottom: 7px;
+  left: 56px;
+  background: linear-gradient(180deg, #1765a9, #064078 48%, #032c60);
+  border: 2px solid #62c5ff;
+  clip-path: polygon(7% 0, 96% 0, 100% 50%, 96% 100%, 7% 100%, 0 50%);
+}
+
+.answer-reveal-banner__emblem {
+  position: absolute;
+  z-index: 2;
+  left: 7px;
+  top: 2px;
+  width: 91px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #0a3b70, #061a3d 62%, #0b4d87);
+  border: 3px solid #1688d2;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.answer-reveal-banner__emblem img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.answer-reveal-banner__text {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0 18px 0 112px;
+  overflow: hidden;
+  color: #f7fbff;
+  font-size: clamp(15px, 2.2vw, 21px);
+  line-height: 1.1;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, .55);
+}
