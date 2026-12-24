@@ -10,6 +10,7 @@ import ScoreQuestionBar from './ScoreQuestionBar.jsx'
 import RoundTwoFrames from './RoundTwoFrames.jsx'
 import AnswerFrame from './AnswerFrame.jsx'
 import useCameraRoom from '../hooks/useCameraRoom.js'
+import AnswerRevealBanner from './AnswerRevealBanner.jsx'
 
 export default function Board({ role, candidateId, onLogout }) {
   const isMc = role === 'mc'
@@ -21,6 +22,7 @@ export default function Board({ role, candidateId, onLogout }) {
   const [roundThreeAnswers, setRoundThreeAnswers] = useState([])
   const [roundThreeAnswersLoading, setRoundThreeAnswersLoading] = useState(false)
   const [isScoreBarVisible, setIsScoreBarVisible] = useState(false)
+  const [isAnswerRevealVisible, setIsAnswerRevealVisible] = useState(false)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [roundThreeQuestionIndex, setRoundThreeQuestionIndex] = useState(0)
   const [gameRound, setGameRound] = useState(0)
@@ -149,6 +151,7 @@ export default function Board({ role, candidateId, onLogout }) {
         const nextIndex = Number(payload?.questionIndex)
         if (!Number.isInteger(nextIndex) || nextIndex < 0 || nextIndex >= QUESTIONS.length) return
         setQuestionIndex(nextIndex)
+        setIsAnswerRevealVisible(false)
         setAnsweringId(null)
         setAnswerWindowUntil(0)
         setBuzzedCandidateIds([])
@@ -167,6 +170,9 @@ export default function Board({ role, candidateId, onLogout }) {
         setRoundThreeQuestionIndex(nextIndex)
         setAnsweringId(null)
         setAnswerWindowUntil(0)
+      })
+      .on('broadcast', { event: 'answer_reveal_changed' }, ({ payload }) => {
+        setIsAnswerRevealVisible(Boolean(payload?.visible))
       })
       .on('broadcast', { event: 'visibility_changed' }, ({ payload }) => {
         if (typeof payload?.visible === 'boolean') setIsScoreBarVisible(payload.visible)
@@ -397,6 +403,8 @@ export default function Board({ role, candidateId, onLogout }) {
 
   const goToNextQuestion = () => {
     if (!isMc) return
+    setIsAnswerRevealVisible(false)
+    broadcast('answer_reveal_changed', { visible: false })
     const nextIndex = (questionIndex + 1) % QUESTIONS.length
     setQuestionIndex(nextIndex)
     setAnsweringId(null)
@@ -414,9 +422,17 @@ export default function Board({ role, candidateId, onLogout }) {
     broadcast('round_three_question_changed', { questionIndex: nextIndex })
   }
 
+  const revealCurrentAnswer = () => {
+    if (!isMc || gameRound !== 1) return
+    setIsAnswerRevealVisible(true)
+    broadcast('answer_reveal_changed', { visible: true })
+  }
+
   const selectQuestion = (index) => {
     if (!isMc || index < 0 || index >= QUESTIONS.length) return
     setQuestionIndex(index)
+    setIsAnswerRevealVisible(false)
+    broadcast('answer_reveal_changed', { visible: false })
     setAnsweringId(null)
     setAnswerWindowUntil(0)
     setBuzzedCandidateIds([])
@@ -630,7 +646,9 @@ export default function Board({ role, candidateId, onLogout }) {
                   countdownToken={countdownToken}
                   onStartCountdown={startCountdown}
                   questionIndex={questionIndex}
-                />}
+                  onRevealAnswer={revealCurrentAnswer}
+                />
+                {gameRound === 1 && isAnswerRevealVisible && <AnswerRevealBanner answer={currentQuestion.answer} />}}
               </>
             ) : (
               <>
