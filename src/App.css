@@ -2521,3 +2521,9 @@
   opacity: 0.65;
   cursor: default;
 }
+
+
+/* Vòng 1: nhấc thanh câu hỏi khỏi cạnh dưới của stage-wrap một chút. */
+.stage-wrap:not(.round-two) > .score-bar:not(.is-finish-score-bar) {
+  bottom: 8px;
+}
