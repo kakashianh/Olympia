@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { AVATAR } from '../data/candidates.js'
+import AnswerRevealBanner from './AnswerRevealBanner.jsx'
 
 
 // Frame 8: the blue bar with 4 scores + the question + the answering candidate.
-export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false, showFinishScores = false, countdownToken = 0, onStartCountdown, onRevealAnswer }) {
+export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false, showFinishScores = false, countdownToken = 0, onStartCountdown, onRevealAnswer, revealedAnswer, isAnswerRevealVisible = false }) {
   const [starBurstId, setStarBurstId] = useState(0)
 
   return (
@@ -58,6 +59,7 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
       </div>
 
       <span className="score-timer">{timer}</span>
+      {isAnswerRevealVisible && <AnswerRevealBanner answer={revealedAnswer} />}
       {showFinishScores && (
         <>
           <aside className="finish-score-module" aria-label="Điểm thí sinh đang trả lời">
