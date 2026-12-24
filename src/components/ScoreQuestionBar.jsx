@@ -3,7 +3,7 @@ import { AVATAR } from '../data/candidates.js'
 
 
 // Frame 8: the blue bar with 4 scores + the question + the answering candidate.
-export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false, showFinishScores = false, countdownToken = 0, onStartCountdown }) {
+export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false, showFinishScores = false, countdownToken = 0, onStartCountdown, onRevealAnswer }) {
   const [starBurstId, setStarBurstId] = useState(0)
 
   return (
@@ -31,6 +31,7 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
       <p
         className={`score-question${isMc ? ' is-clickable' : ''}`}
         onClick={isMc ? onNextQuestion : undefined}
+        onContextMenu={isMc ? (event) => { event.preventDefault(); onRevealAnswer?.() } : undefined}
         onKeyDown={isMc ? (event) => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault()
