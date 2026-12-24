@@ -10,7 +10,6 @@ import ScoreQuestionBar from './ScoreQuestionBar.jsx'
 import RoundTwoFrames from './RoundTwoFrames.jsx'
 import AnswerFrame from './AnswerFrame.jsx'
 import useCameraRoom from '../hooks/useCameraRoom.js'
-import AnswerRevealBanner from './AnswerRevealBanner.jsx'
 
 export default function Board({ role, candidateId, onLogout }) {
   const isMc = role === 'mc'
@@ -647,8 +646,9 @@ export default function Board({ role, candidateId, onLogout }) {
                   onStartCountdown={startCountdown}
                   questionIndex={questionIndex}
                   onRevealAnswer={revealCurrentAnswer}
-                />
-                {gameRound === 1 && isAnswerRevealVisible && <AnswerRevealBanner answer={currentQuestion.answer} />}}
+                  revealedAnswer={currentQuestion.answer}
+                  isAnswerRevealVisible={gameRound === 1 && isAnswerRevealVisible}
+                />}
               </>
             ) : (
               <>
