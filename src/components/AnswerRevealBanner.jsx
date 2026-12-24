@@ -12,7 +12,7 @@ export default function AnswerRevealBanner({ answer, className = '' }) {
       <div className="answer-reveal-banner__backdrop" aria-hidden="true" />
       <div className="answer-reveal-banner__ribbon" aria-hidden="true" />
       <div className="answer-reveal-banner__emblem">
-        <img src={`${import.meta.env.BASE_URL}vong.png`} alt="" />
+        <img src={`${import.meta.env.BASE_URL}images.jfif`} alt="" />
       </div>
       <div className="answer-reveal-banner__text">{answer}</div>
     </div>
