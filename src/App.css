@@ -2547,3 +2547,27 @@
   justify-content: center;
   pointer-events: auto;
 }
+
+
+/* Giữ nguyên kích thước avatar/camera; chỉ neo nút mũi tên bên trong avatar. */
+.mc-panel {
+  padding-bottom: 0;
+}
+
+.mc-panel > .mc-avatar {
+  width: min(60%, 150px);
+  aspect-ratio: 1;
+}
+
+.mc-panel > .mc-avatar > .mc-arrow {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 6;
+  width: 58px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
