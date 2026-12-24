@@ -671,7 +671,7 @@ export default function Board({ role, candidateId, onLogout }) {
               </>
             ) : (
               <>
-                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} buzzedCandidateIds={buzzedCandidateIds} question={gameRound === 3 ? currentRoundThreeQuestion : currentQuestion} onNextRoundThreeQuestion={goToNextRoundThreeQuestion} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} isRoundTwoQuestionVisible={gameRound === 2 && isRoundTwoQuestionVisible} />}
+                {isScoreBarVisible && <RoundTwoFrames candidates={candidates} buzzedCandidateIds={buzzedCandidateIds} question={gameRound === 3 ? currentRoundThreeQuestion : currentQuestion} onNextRoundThreeQuestion={goToNextRoundThreeQuestion} isMc={isMc} onSelectQuestion={selectQuestion} round={gameRound} roundTitle={ROUND_NAMES[gameRound - 1]} countdownToken={countdownToken} onStartCountdown={startCountdown} revealedCells={revealedCells} clueStates={clueStates} onRevealCell={revealRoundTwoCell} onClueAction={changeClueState} isRoundTwoQuestionVisible={gameRound === 2 && isRoundTwoQuestionVisible} activeQuestionIndex={questionIndex} />}
                 <MainStage candidate={answering || { name: MC_NAME }} stream={answering ? getCameraStream(`candidate-${answering.id}`) : getCameraStream('mc')} className={gameRound === 3 ? 'round-three-main-stage' : '' } videoUrl={isRoundOneVideoOn ? `${import.meta.env.BASE_URL}${({ 2: 'vtnv-vong2.mp4', 3: 'vong3.mp4' })[gameRound]}` : ''} />
 
               </>
