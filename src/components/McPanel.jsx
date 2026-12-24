@@ -8,9 +8,9 @@ export default function McPanel({ stream, isMc = false, onNextRound, nextRound, 
       <span className="panel-title">MC</span>
       <div className="mc-avatar">
         <CameraFeed stream={stream} label={MC_NAME} />
-        {isMc && <McArrow onClick={onNextRound} nextRound={nextRound} disabled={disabled} />}
       </div>
       <strong className="mc-name">{MC_NAME}</strong>
+      {isMc && <McArrow onClick={onNextRound} nextRound={nextRound} disabled={disabled} />}
     </div>
   )
 }
