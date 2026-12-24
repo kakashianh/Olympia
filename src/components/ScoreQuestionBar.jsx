@@ -4,7 +4,7 @@ import AnswerRevealBanner from './AnswerRevealBanner.jsx'
 
 
 // Frame 8: the blue bar with 4 scores + the question + the answering candidate.
-export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false, showFinishScores = false, countdownToken = 0, onStartCountdown, onRevealAnswer, revealedAnswer, isAnswerRevealVisible = false }) {
+export default function ScoreQuestionBar({ candidates, question, timer, answering, isMc, onScoreClick, onNextQuestion, showCountdown = false, showFinishScores = false, countdownToken = 0, onStartCountdown, onRevealAnswer, revealedAnswer, isAnswerRevealVisible = false, round }) {
   const [starBurstId, setStarBurstId] = useState(0)
 
   return (
@@ -17,9 +17,10 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
             key={candidate.id}
             type="button"
             className={`score-cell${candidate.id === answering?.id ? ' is-active' : ''}`}
-            onClick={() => onScoreClick(candidate.id)}
+            onClick={() => onScoreClick(candidate.id, round === 1 ? 10 : 5)}
+            onContextMenu={isMc && round === 1 ? (event) => { event.preventDefault(); onScoreClick(candidate.id, -5) } : undefined}
             disabled={!isMc}
-            title={isMc ? `Cộng 5 điểm cho ${candidate.name}` : 'Chỉ MC được cộng điểm'}
+            title={isMc ? (round === 1 ? `Chuột trái: +10 điểm | Chuột phải: -5 điểm cho ${candidate.name}` : `Cộng 5 điểm cho ${candidate.name}`) : 'Chỉ MC được cộng điểm'}
           >
             <span className="score-cell-name">
               {index + 1}.{candidate.name}
