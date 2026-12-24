@@ -3,12 +3,12 @@
   position: absolute;
   z-index: 12;
   top: calc(100% + 8px);
-  left: 50%;
+  left: 36%;
   transform: translateX(-50%);
   isolation: isolate;
   display: flex;
   align-items: center;
-  width: 93%;
+  width: 67%;
   min-width: 0;
   height: 68px;
   overflow: hidden;
