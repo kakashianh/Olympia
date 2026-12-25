@@ -339,7 +339,7 @@ export default function Board({ role, candidateId, onLogout }) {
         audioEventIdsRef.current.add(eventId)
         const { data, error } = await supabase.from('match_states')
           .select('state, revision').eq('match_id', matchIdRef.current).single()
-        if (error || !data || Number(data.revision) <= snapshotRevisionRef.current) return
+        if (!channelActive || error || !data || Number(data.revision) <= snapshotRevisionRef.current) return
         applyMatchSnapshot(data.state, {
           setCandidates, setAnsweringId, setIsAnswerVisible, setIsScoreBarVisible,
           setIsRoundTwoQuestionVisible, setIsAnswerRevealVisible, setQuestionIndex,
