@@ -95,7 +95,6 @@ export default function Board({ role, candidateId, onLogout }) {
   const [isRestarting, setIsRestarting] = useState(false)
   const [audioOutputEnabled, setAudioOutputEnabled] = useState(false)
   const audioOutputEnabledRef = useRef(false)
-  audioOutputEnabledRef.current = audioOutputEnabled
   const [isRoundOneMusicOn, setIsRoundOneMusicOn] = useState(false)
   const [isRoundOneVideoOn, setIsRoundOneVideoOn] = useState(false)
   const audioElementsRef = useRef(new Map())
