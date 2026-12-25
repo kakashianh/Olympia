@@ -336,10 +336,10 @@ export default function Board({ role, candidateId, onLogout }) {
         const eventId = String(payload?.eventId || '')
         // Verify the restart against the durable row so contestants cannot trust a forged broadcast.
         if (!eventId || audioEventIdsRef.current.has(eventId) || !Number.isFinite(revision) || revision <= snapshotRevisionRef.current || !matchIdRef.current) return
-        audioEventIdsRef.current.add(eventId)
         const { data, error } = await supabase.from('match_states')
           .select('state, revision').eq('match_id', matchIdRef.current).single()
-        if (!channelActive || error || !data || Number(data.revision) <= snapshotRevisionRef.current) return
+        if (!channelActive || error || !data || Number(data.revision) < revision || Number(data.revision) <= snapshotRevisionRef.current) return
+        audioEventIdsRef.current.add(eventId)
         applyMatchSnapshot(data.state, {
           setCandidates, setAnsweringId, setIsAnswerVisible, setIsScoreBarVisible,
           setIsRoundTwoQuestionVisible, setIsAnswerRevealVisible, setQuestionIndex,
@@ -452,6 +452,7 @@ export default function Board({ role, candidateId, onLogout }) {
 
     // Debounce meaningful MC state changes; timers are stored as absolute deadlines, not per-second ticks.
     snapshotDebounceRef.current = window.setTimeout(() => {
+      snapshotDebounceRef.current = null
       snapshotWriteQueueRef.current = snapshotWriteQueueRef.current.then(async () => {
         const nextRevision = snapshotRevisionRef.current + 1
         const { data, error } = await supabase.rpc('save_olympia_snapshot', {
