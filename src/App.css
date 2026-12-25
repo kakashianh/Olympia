@@ -2558,8 +2558,8 @@
   color: #fff;
   font: inherit;
   font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
+  font-size: clamp(17px,2vw,28px);
+  font-weight: 800;
   line-height: inherit;
   text-align: center;
 }
