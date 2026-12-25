@@ -93,6 +93,8 @@ export default function Board({ role, candidateId, onLogout }) {
   const audioEventIdsRef = useRef(new Set())
   const [isRestarting, setIsRestarting] = useState(false)
   const [audioOutputEnabled, setAudioOutputEnabled] = useState(false)
+  const audioOutputEnabledRef = useRef(false)
+  audioOutputEnabledRef.current = audioOutputEnabled
   const [isRoundOneMusicOn, setIsRoundOneMusicOn] = useState(false)
   const [isRoundOneVideoOn, setIsRoundOneVideoOn] = useState(false)
   const audioElementsRef = useRef(new Map())
@@ -104,7 +106,7 @@ export default function Board({ role, candidateId, onLogout }) {
 
   const playAudio = (key, loop = false) => {
     // Contestant audio stays muted until a user gesture unlocks playback in this tab.
-    if (!isMc && !audioOutputEnabled) return
+    if (!isMc && !audioOutputEnabledRef.current) return
     const audio = musicAudioRefs.current[key]
     if (!audio) return
     audio.pause()
@@ -327,18 +329,23 @@ export default function Board({ role, candidateId, onLogout }) {
             : candidate
         }))
       })
-      .on('broadcast', { event: 'match_restarted' }, ({ payload }) => {
+      .on('broadcast', { event: 'match_restarted' }, async ({ payload }) => {
         const revision = Number(payload?.revision)
-        // Ignore duplicate/older restart events; the persisted revision is authoritative.
-        if (!payload?.state || !Number.isFinite(revision) || revision <= snapshotRevisionRef.current) return
-        applyMatchSnapshot(payload.state, {
+        const eventId = String(payload?.eventId || '')
+        // Verify the restart against the durable row so contestants cannot trust a forged broadcast.
+        if (!eventId || audioEventIdsRef.current.has(eventId) || !Number.isFinite(revision) || revision <= snapshotRevisionRef.current || !matchIdRef.current) return
+        audioEventIdsRef.current.add(eventId)
+        const { data, error } = await supabase.from('match_states')
+          .select('state, revision').eq('match_id', matchIdRef.current).single()
+        if (error || !data || Number(data.revision) <= snapshotRevisionRef.current) return
+        applyMatchSnapshot(data.state, {
           setCandidates, setAnsweringId, setIsAnswerVisible, setIsScoreBarVisible,
           setIsRoundTwoQuestionVisible, setIsAnswerRevealVisible, setQuestionIndex,
           setRoundThreeQuestionIndex, setGameRound, setShowWinner, setCountdownToken,
           setAnswerWindowUntil, setBuzzedCandidateIds, setIsBellEnabled, setRevealedCells,
           setClueStates, setIsRoundOneMusicOn, setIsRoundOneVideoOn,
         })
-        snapshotRevisionRef.current = revision
+        snapshotRevisionRef.current = Number(data.revision)
         setRoundTwoAnswers([])
         setRoundThreeAnswers([])
         setRoundTwoAnswersLoading(false)
@@ -762,11 +769,11 @@ export default function Board({ role, candidateId, onLogout }) {
 
       // Broadcast only after the snapshot is durable; room membership and contestant seats are untouched.
       const eventId = `${roomCode}:restart:${savedRevision}`
-      const result = await channelRef.current?.send({
-        type: 'broadcast', event: 'match_restarted',
-        payload: { eventId, revision: savedRevision, state: initialState },
+      if (!channelRef.current) throw new Error('Kênh realtime chưa sẵn sàng. Trạng thái đã lưu; hãy kết nối lại để đồng bộ các màn hình.')
+      const result = await channelRef.current.send({
+        type: 'broadcast', event: 'match_restarted', payload: { eventId, revision: savedRevision },
       })
-      if (result && result !== 'ok') throw new Error(`Không thể đồng bộ restart realtime: ${result}`)
+      if (result !== 'ok') throw new Error(`Không thể đồng bộ restart realtime: ${result}`)
     } catch (error) {
       console.error('[Olympia Restart] Không thể bắt đầu lại trận đấu:', error)
       window.alert(error.message || 'Không thể bắt đầu lại trận đấu. Vui lòng thử lại.')
@@ -799,6 +806,7 @@ export default function Board({ role, candidateId, onLogout }) {
           <button type="button" className="audio-control-btn" onClick={() => {
             const enabled = !audioOutputEnabled
             setAudioOutputEnabled(enabled)
+            audioOutputEnabledRef.current = enabled
             if (enabled) {
               // Resume persistent music after the browser's user-gesture audio unlock; do not replay old sound effects.
               if (gameRound === 1 && isRoundOneMusicOn) playAudio('roundOneMusic', true)
