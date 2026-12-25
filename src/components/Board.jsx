@@ -87,6 +87,7 @@ export default function Board({ role, candidateId, onLogout }) {
   const [realtimeStatus, setRealtimeStatus] = useState('CONNECTING')
   const [snapshotReady, setSnapshotReady] = useState(false)
   const snapshotRevisionRef = useRef(0)
+  // Refs coordinate queued snapshot writes, reconnect recovery, event deduplication, and one-click restart.
   const snapshotWriteQueueRef = useRef(Promise.resolve())
   const snapshotDebounceRef = useRef(null)
   const matchIdRef = useRef(null)
@@ -203,6 +204,7 @@ export default function Board({ role, candidateId, onLogout }) {
     // Wait for the database snapshot before accepting live events, avoiding stale restore races.
     if (!snapshotReady) return undefined
 
+    let channelActive = true
     const channel = supabase
       .channel(`olympia:${roomCode}`, {
         config: { broadcast: { ack: true, self: false } },
@@ -361,7 +363,7 @@ export default function Board({ role, candidateId, onLogout }) {
       if (status === 'SUBSCRIBED' && !isMc && matchIdRef.current) {
         supabase.from('match_states').select('state, revision').eq('match_id', matchIdRef.current).single()
           .then(({ data, error: snapshotError }) => {
-            if (snapshotError || !data || Number(data.revision) <= snapshotRevisionRef.current) return
+            if (!channelActive || snapshotError || !data || Number(data.revision) <= snapshotRevisionRef.current) return
             applyMatchSnapshot(data.state, {
               setCandidates, setAnsweringId, setIsAnswerVisible, setIsScoreBarVisible,
               setIsRoundTwoQuestionVisible, setIsAnswerRevealVisible, setQuestionIndex,
@@ -375,6 +377,7 @@ export default function Board({ role, candidateId, onLogout }) {
     })
 
     return () => {
+      channelActive = false
       channelRef.current = null
       supabase.removeChannel(channel)
     }
