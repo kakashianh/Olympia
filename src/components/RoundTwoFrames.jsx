@@ -48,7 +48,6 @@ export default function RoundTwoFrames({ candidates, buzzedCandidateIds = [], qu
             } : undefined}
             aria-label={isMc ? 'Chuyển sang câu hỏi Tăng tốc tiếp theo' : 'Câu hỏi Tăng tốc'}
           >
-            <h2>{roundTitle.toUpperCase()}</h2>
             <p>{questionData.text}</p>
             {questionData.type === 'image' && (
               <img className="round-three-media" src={questionData.mediaUrl} alt="Hình ảnh câu hỏi" />
@@ -73,7 +72,9 @@ export default function RoundTwoFrames({ candidates, buzzedCandidateIds = [], qu
             </button>
           </section>
         </div>
-        <div className="round-three-bottom-bar" aria-label="Khu vực nội dung bổ sung vòng Tăng tốc" />
+        <div className="round-three-bottom-bar" aria-label="Nội dung câu hỏi vòng 3">
+          <p>{questionData.text}</p>
+        </div>
       </>
     )
   }
