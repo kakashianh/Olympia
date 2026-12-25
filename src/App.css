@@ -1,3 +1,8 @@
+/* Vòng 2: ẩn nội dung thời gian nhưng giữ nguyên thẻ strong thứ 3. */
+.round-two-panel .answer-row strong:nth-child(3) {
+  visibility: hidden;
+}
+
 .app {
   min-height: 100vh;
   padding: 10px 14px 14px;
