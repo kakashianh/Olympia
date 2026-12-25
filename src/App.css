@@ -2546,3 +2546,10 @@
   filter: brightness(1.12);
   box-shadow: inset 0 0 0 2px rgba(150, 225, 255, .42), 0 0 7px rgba(58, 177, 255, .42);
 }
+
+
+/* Vòng 2: ẩn nội dung điểm/thời gian nhưng giữ thẻ strong.answer-score. */
+.round-two-panel .answer-row > strong.answer-score,
+.answer-row > strong.answer-score {
+  visibility: hidden;
+}
