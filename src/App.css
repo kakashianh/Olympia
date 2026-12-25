@@ -1,5 +1,5 @@
 /* Chỉ ẩn điểm/thời gian ở vòng 2; không ảnh hưởng answer-row của vòng 3. */
-.round-two-panel .answer-row > strong.answer-score {
+.round-two-panel .answer-row > strong.answer-time {
   visibility: hidden;
 }
 
@@ -1992,7 +1992,7 @@
   border-left: 2px solid rgba(75,190,255,.65);
   border-right: 2px solid rgba(75,190,255,.65);
 }
-.answer-score {
+.answer-time {
   height: 100%; display: flex; align-items: center; justify-content: center;
   font-size: clamp(16px, 2vw, 29px); background: rgba(3,25,59,.8);
 }
@@ -2040,7 +2040,7 @@
   .stage-wrap > .answer { left: 1%; width: 98%; padding: 4px; }
   .answer-row { min-height: 38px; grid-template-columns: minmax(0, 40%) minmax(0, 40%) minmax(55px, 20%); }
   .answer-name, .answer-value { font-size: clamp(11px, 2.5vw, 16px); padding: 0 3px; }
-  .answer-score { font-size: clamp(12px, 2.8vw, 17px); }
+  .answer-time { font-size: clamp(12px, 2.8vw, 17px); }
 }
                
 
@@ -2548,8 +2548,8 @@
 }
 
 
-/* Vòng 2: ẩn nội dung điểm/thời gian nhưng giữ thẻ strong.answer-score. */
-.round-two-panel .answer-row > strong.answer-score,
-.answer-row > strong.answer-score {
+/* Vòng 2: ẩn nội dung điểm/thời gian nhưng giữ thẻ strong.answer-time. */
+.round-two-panel .answer-row > strong.answer-time,
+.answer-row > strong.answer-time {
   visibility: hidden;
 }
