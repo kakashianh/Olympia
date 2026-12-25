@@ -17,10 +17,10 @@ export default function ScoreQuestionBar({ candidates, question, timer, answerin
             key={candidate.id}
             type="button"
             className={`score-cell${candidate.id === answering?.id ? ' is-active' : ''}`}
-            onClick={() => onScoreClick(candidate.id, round === 1 ? 10 : 5)}
-            onContextMenu={isMc && round === 1 ? (event) => { event.preventDefault(); onScoreClick(candidate.id, -5) } : undefined}
+            onClick={() => onScoreClick(candidate.id, [1, 4].includes(round) ? 10 : 5)}
+            onContextMenu={isMc && [1, 4].includes(round) ? (event) => { event.preventDefault(); onScoreClick(candidate.id, -5) } : undefined}
             disabled={!isMc}
-            title={isMc ? (round === 1 ? `Chuột trái: +10 điểm | Chuột phải: -5 điểm cho ${candidate.name}` : `Cộng 5 điểm cho ${candidate.name}`) : 'Chỉ MC được cộng điểm'}
+            title={isMc ? ([1, 4].includes(round) ? `Chuột trái: +10 điểm | Chuột phải: -5 điểm cho ${candidate.name}` : `Cộng 5 điểm cho ${candidate.name}`) : 'Chỉ MC được cộng điểm'}
           >
             <span className="score-cell-name">
               {index + 1}.{candidate.name}
