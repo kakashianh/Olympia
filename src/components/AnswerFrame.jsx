@@ -1,8 +1,8 @@
 const ANSWER_ROWS = [
-  { id: 1, name: 'Hồng Giang', answer: '', score: '0.00' },
-  { id: 2, name: 'Văn Hòa', answer: '*+*', score: '2.81' },
-  { id: 3, name: 'Việt Lâm', answer: 'X+-', score: '16.91' },
-  { id: 4, name: 'Đại Vỹ', answer: 'NHÂN CỘNG NHÂN', score: '17.38' },
+  { id: 1, name: 'Hồng Giang', answer: '', time: 8 },
+  { id: 2, name: 'Văn Hòa', answer: '*+*', time: 14 },
+  { id: 3, name: 'Việt Lâm', answer: 'X+-', time: 22 },
+  { id: 4, name: 'Đại Vỹ', answer: 'NHÂN CỘNG NHÂN', time: 27 },
 ]
 
 // Mock riêng cho từng câu hỏi vòng 3. Thời gian tính bằng giây.
@@ -46,7 +46,7 @@ export default function AnswerFrame({ visible, candidates, answers, loading = fa
         name: candidate.name,
         answer: submitted ? submitted.answer_text : (sample?.answer || ''),
         time: sample?.time ?? 99,
-        score: (sample?.time ?? 99).toFixed(2),
+        time: sample?.time ?? 99,
       }
     }).sort((a, b) => a.time - b.time)
   } else if (Array.isArray(candidates)) {
@@ -56,7 +56,7 @@ export default function AnswerFrame({ visible, candidates, answers, loading = fa
         id: candidate.id,
         name: candidate.name,
         answer: submitted ? submitted.answer_text : '',
-        score: Number(candidate.score || 0).toFixed(2),
+        time: candidate.answer_time ?? 0,
       }
     })
   } else {
@@ -70,7 +70,7 @@ export default function AnswerFrame({ visible, candidates, answers, loading = fa
           <div className="answer-row" key={row.id}>
             <strong className="answer-name">{row.name}</strong>
             <strong className="answer-value">{row.answer || ' '}</strong>
-            <strong className="answer-score">{round === 3 ? '' : row.score}</strong>
+            <strong className="answer-time">{row.time ?? 0}</strong>
           </div>
         ))}
       </div>
