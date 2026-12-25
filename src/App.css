@@ -2058,7 +2058,7 @@
 /* Mũi tên MC neo theo góc phải dưới của chính khung MC. */
 .mc-panel {
   position: relative;
-  padding-bottom: 58px;
+  padding-bottom: 100px;
 }
 .mc-panel > .mc-arrow {
   position: absolute;
