@@ -1,11 +1,64 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 import Login from './components/Login.jsx'
 import Board from './components/Board.jsx'
+import { supabase } from './lib/supabase.js'
+
+const ROOM_CODE = new URLSearchParams(window.location.search).get('room') || 'olympia-live'
+
+async function resolveRole(user) {
+  if (!user) return null
+
+  if (user.is_anonymous) {
+    // Resolve the seat from the protected membership row, not editable user metadata.
+    const { data, error } = await supabase
+      .from('match_members')
+      .select('candidate_no')
+      .eq('user_id', user.id)
+      .eq('role', 'contestant')
+      .limit(1)
+      .maybeSingle()
+    if (error || !data) return null
+    return { role: 'player', candidateId: data.candidate_no }
+  }
+
+  const { data, error } = await supabase
+    .from('organization_members')
+    .select('role')
+    .in('role', ['owner', 'admin', 'organizer', 'mc'])
+    .limit(1)
+    .maybeSingle()
+  if (error || !data) return null
+  return { role: 'mc', candidateId: null }
+}
 
 export default function App() {
   const [session, setSession] = useState(null)
+  const [checkingSession, setCheckingSession] = useState(true)
 
-  if (!session) return <Login onLogin={setSession} />
-  return <Board role={session.role} candidateId={session.candidateId} onLogout={() => setSession(null)} />
+  useEffect(() => {
+    let active = true
+    const applyUser = async (user) => {
+      const next = await resolveRole(user)
+      if (active) {
+        setSession(next)
+        setCheckingSession(false)
+      }
+    }
+
+    // Restore the Supabase session on reload so a returning contestant keeps their seat.
+    supabase.auth.getSession().then(({ data }) => applyUser(data.session?.user || null))
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, authSession) => {
+      applyUser(authSession?.user || null)
+    })
+
+    return () => {
+      active = false
+      listener.subscription.unsubscribe()
+    }
+  }, [])
+
+  if (checkingSession) return <main className="login"><div className="login-card">Đang khôi phục phiên Olympia…</div></main>
+  if (!session) return <Login roomCode={ROOM_CODE} />
+  return <Board role={session.role} candidateId={session.candidateId} onLogout={() => supabase.auth.signOut()} />
 }
