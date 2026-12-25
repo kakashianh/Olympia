@@ -814,6 +814,8 @@ export default function Board({ role, candidateId, onLogout }) {
               // Resume persistent music after the browser's user-gesture audio unlock; do not replay old sound effects.
               if (gameRound === 1 && isRoundOneMusicOn) playAudio('roundOneMusic', true)
               if (gameRound === 4 && showWinner) playAudio('award', true)
+              // Start remote microphone streams directly inside the click gesture to satisfy autoplay policies.
+              for (const element of audioElementsRef.current.values()) element.play().catch(() => {})
             } else {
               ;['award', 'roundFourCountdown', 'roundThreeCountdown', 'roundTwoCountdown', 'roundOneMusic'].forEach(stopAudio)
               for (const element of audioElementsRef.current.values()) element.pause()
