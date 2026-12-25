@@ -308,7 +308,6 @@
   position: relative;
   right: auto;
   bottom: auto;
-  transform: rotate(180deg);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -316,8 +315,13 @@
   opacity: 0.9;
   filter: drop-shadow(0 0 12px rgba(255, 209, 102, 0.45));
   pointer-events: none;
+}
+
+.mc-arrow > svg {
+  transform: rotate(180deg);
   animation: arrow-pulse 2.2s ease-in-out infinite;
 }
+
 
 .mc-arrow-text {
   font-size: 12px;
@@ -2205,6 +2209,9 @@
   opacity: 0.35;
   filter: grayscale(1);
   cursor: not-allowed;
+}
+
+.mc-arrow:disabled > svg {
   animation: none;
 }
 
@@ -2371,11 +2378,11 @@
 }
 
 .mc-panel > .panel-title,
-.mc-panel > .mc-name,
-.mc-panel > .mc-arrow {
+.mc-panel > .mc-name {
   position: relative;
   z-index: 2;
 }
+
 
 .mc-panel > .panel-title {
   align-self: flex-start;
