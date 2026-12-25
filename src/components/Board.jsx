@@ -146,6 +146,9 @@ export default function Board({ role, candidateId, onLogout }) {
   }, [gameRound, isAnswerVisible, ROUND_THREE_QUESTIONS[roundThreeQuestionIndex]?.id])
 
   useEffect(() => {
+    // Wait for the database snapshot before accepting live events, avoiding stale restore races.
+    if (!snapshotReady) return undefined
+
     const channel = supabase
       .channel(`olympia:${roomCode}`, {
         config: { broadcast: { ack: true, self: false } },
@@ -272,7 +275,7 @@ export default function Board({ role, candidateId, onLogout }) {
       channelRef.current = null
       supabase.removeChannel(channel)
     }
-  }, [roomCode])
+  }, [roomCode, snapshotReady])
 
   useEffect(() => {
     let cancelled = false
@@ -640,6 +643,10 @@ export default function Board({ role, candidateId, onLogout }) {
     setCandidates(INITIAL_CANDIDATES)
     publishScores(INITIAL_CANDIDATES)
     setAnsweringId(null)
+  }
+
+  if (!snapshotReady) {
+    return <main className="login"><div className="login-card">Đang khôi phục trận đấu…</div></main>
   }
 
   return (
