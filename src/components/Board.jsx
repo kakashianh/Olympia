@@ -11,6 +11,52 @@ import RoundTwoFrames from './RoundTwoFrames.jsx'
 import AnswerFrame from './AnswerFrame.jsx'
 import useCameraRoom from '../hooks/useCameraRoom.js'
 
+
+const createInitialMatchSnapshot = () => ({
+  version: 1,
+  candidates: INITIAL_CANDIDATES.map(({ id, score }) => ({ id, score })),
+  answeringId: null, isAnswerVisible: false, isScoreBarVisible: false,
+  isRoundTwoQuestionVisible: false, isAnswerRevealVisible: false,
+  questionIndex: 0, roundThreeQuestionIndex: 0, gameRound: 0, showWinner: false,
+  countdownToken: 0, answerWindowUntil: 0, buzzedCandidateIds: [],
+  isBellEnabled: false, revealedCells: [],
+  clueStates: {
+    1: { revealed: false, brown: false }, 2: { revealed: false, brown: false },
+    3: { revealed: false, brown: false }, 4: { revealed: false, brown: false },
+  },
+  isRoundOneMusicOn: false, isRoundOneVideoOn: false,
+})
+
+// Keep database restore and realtime restart on the same state-application path.
+function applyMatchSnapshot(saved, setters) {
+  if (!saved || saved.version !== 1) return
+  if (Array.isArray(saved.candidates)) {
+    setters.setCandidates(INITIAL_CANDIDATES.map((candidate) => {
+      const stored = saved.candidates.find((item) => item.id === candidate.id)
+      return stored && Number.isFinite(Number(stored.score))
+        ? { ...candidate, score: Number(stored.score) }
+        : candidate
+    }))
+  }
+  if (Number.isInteger(saved.gameRound)) setters.setGameRound(saved.gameRound)
+  if (Number.isInteger(saved.questionIndex)) setters.setQuestionIndex(saved.questionIndex)
+  if (Number.isInteger(saved.roundThreeQuestionIndex)) setters.setRoundThreeQuestionIndex(saved.roundThreeQuestionIndex)
+  setters.setAnsweringId(saved.answeringId ?? null)
+  setters.setIsAnswerVisible(Boolean(saved.isAnswerVisible))
+  setters.setIsScoreBarVisible(Boolean(saved.isScoreBarVisible))
+  setters.setIsRoundTwoQuestionVisible(Boolean(saved.isRoundTwoQuestionVisible))
+  setters.setIsAnswerRevealVisible(Boolean(saved.isAnswerRevealVisible))
+  setters.setShowWinner(Boolean(saved.showWinner))
+  setters.setIsBellEnabled(Boolean(saved.isBellEnabled))
+  setters.setBuzzedCandidateIds(Array.isArray(saved.buzzedCandidateIds) ? saved.buzzedCandidateIds : [])
+  setters.setRevealedCells(Array.isArray(saved.revealedCells) ? saved.revealedCells : [])
+  if (saved.clueStates && typeof saved.clueStates === 'object') setters.setClueStates(saved.clueStates)
+  setters.setIsRoundOneVideoOn(Boolean(saved.isRoundOneVideoOn))
+  setters.setIsRoundOneMusicOn(Boolean(saved.isRoundOneMusicOn))
+  setters.setCountdownToken(Number(saved.countdownToken) || 0)
+  setters.setAnswerWindowUntil(Number(saved.answerWindowUntil) > Date.now() ? Number(saved.answerWindowUntil) : 0)
+}
+
 export default function Board({ role, candidateId, onLogout }) {
   const isMc = role === 'mc'
   const [candidates, setCandidates] = useState(INITIAL_CANDIDATES)
@@ -42,6 +88,10 @@ export default function Board({ role, candidateId, onLogout }) {
   const [snapshotReady, setSnapshotReady] = useState(false)
   const snapshotRevisionRef = useRef(0)
   const snapshotWriteQueueRef = useRef(Promise.resolve())
+  const snapshotDebounceRef = useRef(null)
+  const matchIdRef = useRef(null)
+  const audioEventIdsRef = useRef(new Set())
+  const [isRestarting, setIsRestarting] = useState(false)
   const [audioOutputEnabled, setAudioOutputEnabled] = useState(false)
   const [isRoundOneMusicOn, setIsRoundOneMusicOn] = useState(false)
   const [isRoundOneVideoOn, setIsRoundOneVideoOn] = useState(false)
@@ -53,6 +103,8 @@ export default function Board({ role, candidateId, onLogout }) {
   const { getStream: getCameraStream, remoteStreams, status: cameraStatus, micEnabled, toggleMic, cameraEnabled, toggleCamera } = useCameraRoom({ roomId: roomCode, peerId })
 
   const playAudio = (key, loop = false) => {
+    // Contestant audio stays muted until a user gesture unlocks playback in this tab.
+    if (!isMc && !audioOutputEnabled) return
     const audio = musicAudioRefs.current[key]
     if (!audio) return
     audio.pause()
@@ -198,8 +250,13 @@ export default function Board({ role, candidateId, onLogout }) {
         setShowWinner(Boolean(payload?.showWinner))
         if (nextRound !== 0) setIsRoundOneVideoOn(false)
         setAnsweringId(null)
-        if (nextRound === 4 && payload?.showWinner) playAudio('award', true)
-        else stopAudio('award')
+        if (nextRound === 4 && payload?.showWinner) {
+          const eventId = String(payload?.eventId || `winner:${nextRound}`)
+          if (!audioEventIdsRef.current.has(eventId)) {
+            audioEventIdsRef.current.add(eventId)
+            playAudio('award', true)
+          }
+        } else stopAudio('award')
         if (nextRound !== 1) {
           setIsRoundOneMusicOn(false)
           stopAudio('roundOneMusic')
@@ -212,7 +269,13 @@ export default function Board({ role, candidateId, onLogout }) {
           const round = Number(payload?.round)
           const duration = round === 2 ? 15000 : round === 3 ? 30000 : 0
           setAnswerWindowUntil(duration ? token + duration : 0)
-          playCountdownSound(round)
+          // A unique countdown token prevents the same one-shot sound from playing twice.
+          const eventId = String(payload?.eventId || token)
+          if (!audioEventIdsRef.current.has(eventId)) {
+            audioEventIdsRef.current.add(eventId)
+            if (audioEventIdsRef.current.size > 100) audioEventIdsRef.current.delete(audioEventIdsRef.current.values().next().value)
+            playCountdownSound(round)
+          }
         }
       })
       .on('broadcast', { event: 'countdown_reset' }, () => {
@@ -264,11 +327,44 @@ export default function Board({ role, candidateId, onLogout }) {
             : candidate
         }))
       })
+      .on('broadcast', { event: 'match_restarted' }, ({ payload }) => {
+        const revision = Number(payload?.revision)
+        // Ignore duplicate/older restart events; the persisted revision is authoritative.
+        if (!payload?.state || !Number.isFinite(revision) || revision <= snapshotRevisionRef.current) return
+        applyMatchSnapshot(payload.state, {
+          setCandidates, setAnsweringId, setIsAnswerVisible, setIsScoreBarVisible,
+          setIsRoundTwoQuestionVisible, setIsAnswerRevealVisible, setQuestionIndex,
+          setRoundThreeQuestionIndex, setGameRound, setShowWinner, setCountdownToken,
+          setAnswerWindowUntil, setBuzzedCandidateIds, setIsBellEnabled, setRevealedCells,
+          setClueStates, setIsRoundOneMusicOn, setIsRoundOneVideoOn,
+        })
+        snapshotRevisionRef.current = revision
+        setRoundTwoAnswers([])
+        setRoundThreeAnswers([])
+        setRoundTwoAnswersLoading(false)
+        setRoundThreeAnswersLoading(false)
+        ;['award', 'roundFourCountdown', 'roundThreeCountdown', 'roundTwoCountdown', 'roundOneMusic'].forEach(stopAudio)
+      })
 
     channelRef.current = channel
     channel.subscribe((status, error) => {
       setRealtimeStatus(status)
       if (error) console.error('[Olympia Realtime] Subscribe error:', error)
+      // Recover a restart broadcast missed while a contestant was offline or reconnecting.
+      if (status === 'SUBSCRIBED' && !isMc && matchIdRef.current) {
+        supabase.from('match_states').select('state, revision').eq('match_id', matchIdRef.current).single()
+          .then(({ data, error: snapshotError }) => {
+            if (snapshotError || !data || Number(data.revision) <= snapshotRevisionRef.current) return
+            applyMatchSnapshot(data.state, {
+              setCandidates, setAnsweringId, setIsAnswerVisible, setIsScoreBarVisible,
+              setIsRoundTwoQuestionVisible, setIsAnswerRevealVisible, setQuestionIndex,
+              setRoundThreeQuestionIndex, setGameRound, setShowWinner, setCountdownToken,
+              setAnswerWindowUntil, setBuzzedCandidateIds, setIsBellEnabled, setRevealedCells,
+              setClueStates, setIsRoundOneMusicOn, setIsRoundOneVideoOn,
+            })
+            snapshotRevisionRef.current = Number(data.revision)
+          })
+      }
     })
 
     return () => {
@@ -296,35 +392,18 @@ export default function Board({ role, candidateId, onLogout }) {
         if (stateError) throw stateError
         if (cancelled) return
 
+        matchIdRef.current = match.id
         const saved = row?.state
         snapshotRevisionRef.current = Number(row?.revision) || 0
         if (saved?.version === 1) {
           // Restore the last MC snapshot before rendering live controls after a reload.
-          if (Array.isArray(saved.candidates)) {
-            setCandidates(INITIAL_CANDIDATES.map((candidate) => {
-              const stored = saved.candidates.find((item) => item.id === candidate.id)
-              return stored && Number.isFinite(Number(stored.score))
-                ? { ...candidate, score: Number(stored.score) }
-                : candidate
-            }))
-          }
-          if (Number.isInteger(saved.gameRound)) setGameRound(saved.gameRound)
-          if (Number.isInteger(saved.questionIndex)) setQuestionIndex(saved.questionIndex)
-          if (Number.isInteger(saved.roundThreeQuestionIndex)) setRoundThreeQuestionIndex(saved.roundThreeQuestionIndex)
-          setAnsweringId(saved.answeringId ?? null)
-          setIsAnswerVisible(Boolean(saved.isAnswerVisible))
-          setIsScoreBarVisible(Boolean(saved.isScoreBarVisible))
-          setIsRoundTwoQuestionVisible(Boolean(saved.isRoundTwoQuestionVisible))
-          setIsAnswerRevealVisible(Boolean(saved.isAnswerRevealVisible))
-          setShowWinner(Boolean(saved.showWinner))
-          setIsBellEnabled(Boolean(saved.isBellEnabled))
-          setBuzzedCandidateIds(Array.isArray(saved.buzzedCandidateIds) ? saved.buzzedCandidateIds : [])
-          setRevealedCells(Array.isArray(saved.revealedCells) ? saved.revealedCells : [])
-          if (saved.clueStates && typeof saved.clueStates === 'object') setClueStates(saved.clueStates)
-          setIsRoundOneVideoOn(Boolean(saved.isRoundOneVideoOn))
-          setIsRoundOneMusicOn(Boolean(saved.isRoundOneMusicOn))
-          setCountdownToken(Number(saved.countdownToken) || 0)
-          setAnswerWindowUntil(Number(saved.answerWindowUntil) > Date.now() ? Number(saved.answerWindowUntil) : 0)
+          applyMatchSnapshot(saved, {
+            setCandidates, setAnsweringId, setIsAnswerVisible, setIsScoreBarVisible,
+            setIsRoundTwoQuestionVisible, setIsAnswerRevealVisible, setQuestionIndex,
+            setRoundThreeQuestionIndex, setGameRound, setShowWinner, setCountdownToken,
+            setAnswerWindowUntil, setBuzzedCandidateIds, setIsBellEnabled, setRevealedCells,
+            setClueStates, setIsRoundOneMusicOn, setIsRoundOneVideoOn,
+          })
         }
       } catch (error) {
         console.error('[Olympia Snapshot] Không thể khôi phục trạng thái:', error)
@@ -362,7 +441,7 @@ export default function Board({ role, candidateId, onLogout }) {
     }
 
     // Debounce meaningful MC state changes; timers are stored as absolute deadlines, not per-second ticks.
-    const timeout = window.setTimeout(() => {
+    snapshotDebounceRef.current = window.setTimeout(() => {
       snapshotWriteQueueRef.current = snapshotWriteQueueRef.current.then(async () => {
         const nextRevision = snapshotRevisionRef.current + 1
         const { data, error } = await supabase.rpc('save_olympia_snapshot', {
@@ -378,7 +457,9 @@ export default function Board({ role, candidateId, onLogout }) {
       }).catch((error) => console.error('[Olympia Snapshot] Queue error:', error))
     }, 300)
 
-    return () => window.clearTimeout(timeout)
+    return () => {
+      if (snapshotDebounceRef.current) window.clearTimeout(snapshotDebounceRef.current)
+    }
   }, [
     isMc, snapshotReady, roomCode, candidates, answeringId, isAnswerVisible,
     isScoreBarVisible, isRoundTwoQuestionVisible, isAnswerRevealVisible,
@@ -603,14 +684,14 @@ export default function Board({ role, candidateId, onLogout }) {
     setCountdownToken(token)
     setAnswerWindowUntil(duration ? token + duration : 0)
     playCountdownSound(gameRound)
-    broadcast('countdown_started', { token, round: gameRound })
+    broadcast('countdown_started', { token, round: gameRound, eventId: `${roomCode}:countdown:${token}` })
   }
 
   const announceWinner = () => {
     if (!isMc || gameRound !== 4 || showWinner) return
     setShowWinner(true)
     playAudio('award', true)
-    broadcast('round_changed', { round: 4, showWinner: true })
+    broadcast('round_changed', { round: 4, showWinner: true, eventId: `${roomCode}:winner:${Date.now()}` })
   }
 
   const handleMcArrowClick = () => {
@@ -645,6 +726,55 @@ export default function Board({ role, candidateId, onLogout }) {
     setAnsweringId(null)
   }
 
+  const restartMatch = async () => {
+    if (!isMc || isRestarting) return
+    // Confirm because restart clears the current score and round progress for every contestant.
+    if (!window.confirm('Bắt đầu lại trận đấu từ đầu? Toàn bộ điểm và tiến trình hiện tại sẽ được đặt lại.')) return
+
+    setIsRestarting(true)
+    try {
+      // Flush older writes before the reset so a delayed snapshot cannot overwrite the new initial state.
+      if (snapshotDebounceRef.current) window.clearTimeout(snapshotDebounceRef.current)
+      await snapshotWriteQueueRef.current
+
+      const initialState = createInitialMatchSnapshot()
+      const nextRevision = snapshotRevisionRef.current + 1
+      const { data, error } = await supabase.rpc('save_olympia_snapshot', {
+        p_room_code: roomCode, p_state: initialState, p_revision: nextRevision,
+      })
+      if (error) throw error
+
+      const savedRevision = Number(data) || nextRevision
+      snapshotRevisionRef.current = Math.max(snapshotRevisionRef.current, savedRevision)
+      applyMatchSnapshot(initialState, {
+        setCandidates, setAnsweringId, setIsAnswerVisible, setIsScoreBarVisible,
+        setIsRoundTwoQuestionVisible, setIsAnswerRevealVisible, setQuestionIndex,
+        setRoundThreeQuestionIndex, setGameRound, setShowWinner, setCountdownToken,
+        setAnswerWindowUntil, setBuzzedCandidateIds, setIsBellEnabled, setRevealedCells,
+        setClueStates, setIsRoundOneMusicOn, setIsRoundOneVideoOn,
+      })
+      setRoundTwoAnswers([])
+      setRoundThreeAnswers([])
+      setRoundTwoAnswersLoading(false)
+      setRoundThreeAnswersLoading(false)
+      audioEventIdsRef.current.clear()
+      ;['award', 'roundFourCountdown', 'roundThreeCountdown', 'roundTwoCountdown', 'roundOneMusic'].forEach(stopAudio)
+
+      // Broadcast only after the snapshot is durable; room membership and contestant seats are untouched.
+      const eventId = `${roomCode}:restart:${savedRevision}`
+      const result = await channelRef.current?.send({
+        type: 'broadcast', event: 'match_restarted',
+        payload: { eventId, revision: savedRevision, state: initialState },
+      })
+      if (result && result !== 'ok') throw new Error(`Không thể đồng bộ restart realtime: ${result}`)
+    } catch (error) {
+      console.error('[Olympia Restart] Không thể bắt đầu lại trận đấu:', error)
+      window.alert(error.message || 'Không thể bắt đầu lại trận đấu. Vui lòng thử lại.')
+    } finally {
+      setIsRestarting(false)
+    }
+  }
+
   if (!snapshotReady) {
     return <main className="login"><div className="login-card">Đang khôi phục trận đấu…</div></main>
   }
@@ -666,9 +796,25 @@ export default function Board({ role, candidateId, onLogout }) {
           <span className={`camera-status ${cameraStatus === 'connected' ? 'is-connected' : ''}`} title={`Camera: ${cameraStatus}`}>
             {cameraStatus === 'connected' ? 'Camera LAN sẵn sàng' : cameraStatus === 'permission-denied' ? 'Chưa cấp quyền camera' : cameraStatus === 'room-full' ? 'Phòng đã đủ 5 máy' : cameraStatus === 'camera-error' ? 'Không mở được camera' : cameraStatus === 'offline' ? 'Mất kết nối camera' : cameraStatus === 'error' ? 'Lỗi kết nối LAN hoặc trùng vị trí' : cameraStatus === 'signaling' ? 'Đang ghép camera…' : 'Đang mở camera…'}
           </span>
-          <button type="button" className="audio-control-btn" onClick={() => setAudioOutputEnabled((enabled) => !enabled)}>
+          <button type="button" className="audio-control-btn" onClick={() => {
+            const enabled = !audioOutputEnabled
+            setAudioOutputEnabled(enabled)
+            if (enabled) {
+              // Resume persistent music after the browser's user-gesture audio unlock; do not replay old sound effects.
+              if (gameRound === 1 && isRoundOneMusicOn) playAudio('roundOneMusic', true)
+              if (gameRound === 4 && showWinner) playAudio('award', true)
+            } else {
+              ;['award', 'roundFourCountdown', 'roundThreeCountdown', 'roundTwoCountdown', 'roundOneMusic'].forEach(stopAudio)
+              for (const element of audioElementsRef.current.values()) element.pause()
+            }
+          }}>
             {audioOutputEnabled ? 'Tắt loa' : 'Bật loa'}
           </button>
+          {isMc && (
+            <button type="button" className="audio-control-btn" onClick={restartMatch} disabled={isRestarting} title="Đặt lại tiến trình, giữ nguyên phòng và vị trí thí sinh">
+              {isRestarting ? 'Đang đặt lại…' : 'Bắt đầu lại'}
+            </button>
+          )}
           <button type="button" className="audio-control-btn" onClick={toggleMic}>
             {micEnabled ? 'Tắt mic' : 'Bật mic'}
           </button>
