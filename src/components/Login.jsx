@@ -39,6 +39,8 @@ export default function Login({ roomCode = 'olympia-live' }) {
         p_candidate_no: Number(candidateId),
       })
       if (joinError) throw joinError
+      // Re-resolve the authenticated contestant membership after the join RPC completes.
+      window.location.reload()
     } catch (submitError) {
       console.error('[Olympia Auth] Login failed:', submitError)
       setError(mode === 'player' && /anonymous|disabled|not enabled/i.test(submitError.message || '')
