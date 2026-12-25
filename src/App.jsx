@@ -49,7 +49,8 @@ export default function App() {
     // Restore the Supabase session on reload so a returning contestant keeps their seat.
     supabase.auth.getSession().then(({ data }) => applyUser(data.session?.user || null))
     const { data: listener } = supabase.auth.onAuthStateChange((_event, authSession) => {
-      applyUser(authSession?.user || null)
+      // Defer database lookups until the Auth callback releases Supabase's internal lock.
+      window.setTimeout(() => applyUser(authSession?.user || null), 0)
     })
 
     return () => {
