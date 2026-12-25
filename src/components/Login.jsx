@@ -1,25 +1,52 @@
 import { useState } from 'react'
+import { supabase } from '../lib/supabase.js'
 
-const MC_PASSCODE = '1234'
 const PLAYERS = ['Quang Minh', 'Anh Đức', 'Gia Bảo', 'Thái Dương']
 
-export default function Login({ onLogin }) {
+export default function Login({ roomCode = 'olympia-live' }) {
   const [mode, setMode] = useState('player')
   const [candidateId, setCandidateId] = useState('1')
-  const [code, setCode] = useState('')
+  const [email, setEmail] = useState('facebookanhduong@gmail.com')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault()
-    if (mode === 'player') {
-      onLogin({ role: 'player', candidateId: Number(candidateId) })
-      return
+    setError('')
+    setLoading(true)
+    try {
+      if (mode === 'mc') {
+        // MC identity is verified by Supabase Auth; no shared frontend passcode is used.
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        })
+        if (signInError) throw signInError
+        return
+      }
+
+      let { data: sessionData } = await supabase.auth.getSession()
+      if (!sessionData.session?.user?.is_anonymous) {
+        const { data, error: authError } = await supabase.auth.signInAnonymously()
+        if (authError) throw authError
+        sessionData = data
+      }
+
+      // The database verifies the anonymous JWT and assigns this account to the selected seat.
+      const { error: joinError } = await supabase.rpc('join_olympia_room', {
+        p_room_code: roomCode,
+        p_candidate_no: Number(candidateId),
+      })
+      if (joinError) throw joinError
+    } catch (submitError) {
+      console.error('[Olympia Auth] Login failed:', submitError)
+      setError(mode === 'player' && /anonymous|disabled|not enabled/i.test(submitError.message || '')
+        ? 'Đăng nhập thí sinh chưa được bật trong Supabase. Hãy bật Anonymous Sign-ins.'
+        : submitError.message || 'Không thể đăng nhập. Vui lòng thử lại.')
+    } finally {
+      setLoading(false)
     }
-    if (code.trim() === MC_PASSCODE) {
-      onLogin({ role: 'mc', candidateId: null })
-      return
-    }
-    setError('Mã điều khiển không đúng.')
   }
 
   return (
@@ -46,15 +73,23 @@ export default function Login({ onLogin }) {
               </select>
             </label>
           ) : (
-            <label className="login-field">
-              Mã điều khiển
-              <input type="password" value={code} autoFocus placeholder="Nhập mã của MC" onChange={(event) => { setCode(event.target.value); setError('') }} />
-            </label>
+            <>
+              <label className="login-field">
+                Email MC
+                <input type="email" value={email} autoComplete="username" required onChange={(event) => setEmail(event.target.value)} />
+              </label>
+              <label className="login-field">
+                Mật khẩu
+                <input type="password" value={password} autoComplete="current-password" required placeholder="Nhập mật khẩu Supabase" onChange={(event) => setPassword(event.target.value)} />
+              </label>
+            </>
           )}
           {error && <p className="login-error">{error}</p>}
-          <button type="submit" className="login-submit">Vào sân khấu</button>
+          <button type="submit" className="login-submit" disabled={loading}>
+            {loading ? 'Đang xác thực…' : 'Vào sân khấu'}
+          </button>
         </form>
-        <p className="login-hint">{mode === 'mc' ? 'Mã MC mặc định: 1234' : 'Mỗi laptop chọn đúng số báo danh của mình.'}</p>
+        <p className="login-hint">{mode === 'mc' ? 'Đăng nhập bằng tài khoản MC đã được cấp quyền.' : 'Mỗi laptop chọn đúng số báo danh của mình.'}</p>
       </div>
     </main>
   )
