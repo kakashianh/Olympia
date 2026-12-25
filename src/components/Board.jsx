@@ -622,7 +622,7 @@ export default function Board({ role, candidateId, onLogout }) {
 
           <div className={`stage-wrap${gameRound > 1 && gameRound < 4 ? ' round-two' : ''}${isScoreBarVisible && (gameRound === 2 || gameRound === 3) ? ' has-round-question' : ''}`}>
             {isAnswerVisible ? (
-              <AnswerFrame visible candidates={gameRound === 2 || gameRound === 3 ? candidates : undefined} answers={gameRound === 2 ? roundTwoAnswers : gameRound === 3 ? roundThreeAnswers : undefined} loading={(gameRound === 2 && roundTwoAnswersLoading) || (gameRound === 3 && roundThreeAnswersLoading)} />
+              <AnswerFrame visible candidates={gameRound === 2 || gameRound === 3 ? candidates : undefined} answers={gameRound === 2 ? roundTwoAnswers : gameRound === 3 ? roundThreeAnswers : undefined} round={gameRound} questionIndex={roundThreeQuestionIndex} loading={(gameRound === 2 && roundTwoAnswersLoading) || (gameRound === 3 && roundThreeAnswersLoading)} />
             ) : (
               <>
             {gameRound === 0 ? (
