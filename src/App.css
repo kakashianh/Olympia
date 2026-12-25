@@ -2549,3 +2549,17 @@
 
 
 
+
+
+/* Đồng bộ kiểu chữ câu hỏi ở thanh dưới với nội dung trong round-three-score-bar. */
+.round-three-bottom-bar p {
+  margin: 0;
+  padding: 0 24px;
+  color: #fff;
+  font: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: center;
+}
