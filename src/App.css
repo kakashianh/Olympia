@@ -1,5 +1,5 @@
-/* Chỉ ẩn điểm/thời gian ở vòng 2; không ảnh hưởng answer-row của vòng 3. */
-.round-two-panel .answer-row > strong.answer-time {
+/* Vòng 2: chỉ ẩn thời gian trong bảng câu trả lời của vòng 2. */
+.stage-wrap.round-two > .answer.round-2 .answer-row > strong.answer-time {
   visibility: hidden;
 }
 
@@ -2548,8 +2548,4 @@
 }
 
 
-/* Vòng 2: ẩn nội dung điểm/thời gian nhưng giữ thẻ strong.answer-time. */
-.round-two-panel .answer-row > strong.answer-time,
-.answer-row > strong.answer-time {
-  visibility: hidden;
-}
+
