@@ -1,5 +1,5 @@
-/* Vòng 2: ẩn nội dung thời gian nhưng giữ nguyên thẻ strong thứ 3. */
-.round-two-panel .answer-row strong:nth-child(3) {
+/* Chỉ ẩn điểm/thời gian ở vòng 2; không ảnh hưởng answer-row của vòng 3. */
+.round-two-panel .answer-row > strong.answer-score {
   visibility: hidden;
 }
 
