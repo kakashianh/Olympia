@@ -39,6 +39,9 @@ export default function Board({ role, candidateId, onLogout }) {
     4: { revealed: false, brown: false },
   })
   const [realtimeStatus, setRealtimeStatus] = useState('CONNECTING')
+  const [snapshotReady, setSnapshotReady] = useState(false)
+  const snapshotRevisionRef = useRef(0)
+  const snapshotWriteQueueRef = useRef(Promise.resolve())
   const [audioOutputEnabled, setAudioOutputEnabled] = useState(false)
   const [isRoundOneMusicOn, setIsRoundOneMusicOn] = useState(false)
   const [isRoundOneVideoOn, setIsRoundOneVideoOn] = useState(false)
@@ -270,6 +273,116 @@ export default function Board({ role, candidateId, onLogout }) {
       supabase.removeChannel(channel)
     }
   }, [roomCode])
+
+  useEffect(() => {
+    let cancelled = false
+    const restoreSnapshot = async () => {
+      try {
+        const { data: match, error: matchError } = await supabase
+          .from('matches')
+          .select('id')
+          .eq('room_code', roomCode)
+          .single()
+        if (matchError) throw matchError
+
+        const { data: row, error: stateError } = await supabase
+          .from('match_states')
+          .select('state, revision')
+          .eq('match_id', match.id)
+          .single()
+        if (stateError) throw stateError
+        if (cancelled) return
+
+        const saved = row?.state
+        snapshotRevisionRef.current = Number(row?.revision) || 0
+        if (saved?.version === 1) {
+          // Restore the last MC snapshot before rendering live controls after a reload.
+          if (Array.isArray(saved.candidates)) {
+            setCandidates(INITIAL_CANDIDATES.map((candidate) => {
+              const stored = saved.candidates.find((item) => item.id === candidate.id)
+              return stored && Number.isFinite(Number(stored.score))
+                ? { ...candidate, score: Number(stored.score) }
+                : candidate
+            }))
+          }
+          if (Number.isInteger(saved.gameRound)) setGameRound(saved.gameRound)
+          if (Number.isInteger(saved.questionIndex)) setQuestionIndex(saved.questionIndex)
+          if (Number.isInteger(saved.roundThreeQuestionIndex)) setRoundThreeQuestionIndex(saved.roundThreeQuestionIndex)
+          setAnsweringId(saved.answeringId ?? null)
+          setIsAnswerVisible(Boolean(saved.isAnswerVisible))
+          setIsScoreBarVisible(Boolean(saved.isScoreBarVisible))
+          setIsRoundTwoQuestionVisible(Boolean(saved.isRoundTwoQuestionVisible))
+          setIsAnswerRevealVisible(Boolean(saved.isAnswerRevealVisible))
+          setShowWinner(Boolean(saved.showWinner))
+          setIsBellEnabled(Boolean(saved.isBellEnabled))
+          setBuzzedCandidateIds(Array.isArray(saved.buzzedCandidateIds) ? saved.buzzedCandidateIds : [])
+          setRevealedCells(Array.isArray(saved.revealedCells) ? saved.revealedCells : [])
+          if (saved.clueStates && typeof saved.clueStates === 'object') setClueStates(saved.clueStates)
+          setIsRoundOneVideoOn(Boolean(saved.isRoundOneVideoOn))
+          setIsRoundOneMusicOn(Boolean(saved.isRoundOneMusicOn))
+          setCountdownToken(Number(saved.countdownToken) || 0)
+          setAnswerWindowUntil(Number(saved.answerWindowUntil) > Date.now() ? Number(saved.answerWindowUntil) : 0)
+        }
+      } catch (error) {
+        console.error('[Olympia Snapshot] Không thể khôi phục trạng thái:', error)
+      } finally {
+        if (!cancelled) setSnapshotReady(true)
+      }
+    }
+
+    restoreSnapshot()
+    return () => { cancelled = true }
+  }, [roomCode])
+
+  useEffect(() => {
+    if (!isMc || !snapshotReady) return undefined
+    const snapshot = {
+      version: 1,
+      candidates: candidates.map(({ id, score }) => ({ id, score })),
+      answeringId,
+      isAnswerVisible,
+      isScoreBarVisible,
+      isRoundTwoQuestionVisible,
+      isAnswerRevealVisible,
+      questionIndex,
+      roundThreeQuestionIndex,
+      gameRound,
+      showWinner,
+      countdownToken,
+      answerWindowUntil,
+      buzzedCandidateIds,
+      isBellEnabled,
+      revealedCells,
+      clueStates,
+      isRoundOneMusicOn,
+      isRoundOneVideoOn,
+    }
+
+    // Debounce meaningful MC state changes; timers are stored as absolute deadlines, not per-second ticks.
+    const timeout = window.setTimeout(() => {
+      snapshotWriteQueueRef.current = snapshotWriteQueueRef.current.then(async () => {
+        const nextRevision = snapshotRevisionRef.current + 1
+        const { data, error } = await supabase.rpc('save_olympia_snapshot', {
+          p_room_code: roomCode,
+          p_state: snapshot,
+          p_revision: nextRevision,
+        })
+        if (error) {
+          console.error('[Olympia Snapshot] Không thể lưu trạng thái:', error)
+          return
+        }
+        snapshotRevisionRef.current = Math.max(snapshotRevisionRef.current, Number(data) || nextRevision)
+      }).catch((error) => console.error('[Olympia Snapshot] Queue error:', error))
+    }, 300)
+
+    return () => window.clearTimeout(timeout)
+  }, [
+    isMc, snapshotReady, roomCode, candidates, answeringId, isAnswerVisible,
+    isScoreBarVisible, isRoundTwoQuestionVisible, isAnswerRevealVisible,
+    questionIndex, roundThreeQuestionIndex, gameRound, showWinner,
+    countdownToken, answerWindowUntil, buzzedCandidateIds, isBellEnabled,
+    revealedCells, clueStates, isRoundOneMusicOn, isRoundOneVideoOn,
+  ])
 
   useEffect(() => {
     if (!answerWindowUntil) return undefined
@@ -555,8 +668,8 @@ export default function Board({ role, candidateId, onLogout }) {
           <button type="button" className="audio-control-btn" onClick={toggleCamera}>
             {cameraEnabled ? 'Tắt camera' : 'Bật camera'}
           </button>
-          <button type="button" className="logout-btn" onClick={onLogout} disabled>
-            Đổi vai trò
+          <button type="button" className="logout-btn" onClick={onLogout}>
+            Đăng xuất
           </button>
         </div>
       </header>
