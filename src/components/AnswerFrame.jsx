@@ -62,8 +62,8 @@ export default function AnswerFrame({ visible, candidates, answers, loading = fa
     rows = ANSWER_ROWS
   }
 
+  // Gắn class theo vòng để CSS chỉ ẩn thời gian ở vòng 2.
   return (
-    {/* Gắn class theo vòng để CSS chỉ ẩn thời gian ở vòng 2. */}
     <div className={`frame answer round-${round}${visible ? ' is-visible' : ''}`} aria-hidden={!visible}>
       <div className="answer-rows">
         {rows.map((row) => (
