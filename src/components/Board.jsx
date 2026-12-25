@@ -104,6 +104,59 @@ export default function Board({ role, candidateId, onLogout }) {
   const peerId = isMc ? 'mc' : `candidate-${candidateId}`
   const { getStream: getCameraStream, remoteStreams, status: cameraStatus, micEnabled, toggleMic, cameraEnabled, toggleCamera } = useCameraRoom({ roomId: roomCode, peerId })
 
+  // Build snapshots from the latest rendered state; overrides let urgent controls persist their new value before React rerenders.
+  const buildMatchSnapshot = (overrides = {}) => ({
+    version: 1,
+    candidates: candidates.map(({ id, score }) => ({ id, score })),
+    answeringId,
+    isAnswerVisible,
+    isScoreBarVisible,
+    isRoundTwoQuestionVisible,
+    isAnswerRevealVisible,
+    questionIndex,
+    roundThreeQuestionIndex,
+    gameRound,
+    showWinner,
+    countdownToken,
+    answerWindowUntil,
+    buzzedCandidateIds,
+    isBellEnabled,
+    revealedCells,
+    clueStates,
+    isRoundOneMusicOn,
+    isRoundOneVideoOn,
+    ...overrides,
+  })
+
+  // Serialize every snapshot write so an urgent music-state flush cannot be overwritten by an older queued revision.
+  const enqueueSnapshotWrite = (snapshot) => {
+    const write = snapshotWriteQueueRef.current.then(async () => {
+      const nextRevision = snapshotRevisionRef.current + 1
+      const { data, error } = await supabase.rpc('save_olympia_snapshot', {
+        p_room_code: roomCode,
+        p_state: snapshot,
+        p_revision: nextRevision,
+      })
+      if (error) throw error
+      snapshotRevisionRef.current = Math.max(snapshotRevisionRef.current, Number(data) || nextRevision)
+      return true
+    })
+    snapshotWriteQueueRef.current = write.catch((error) => {
+      console.error('[Olympia Snapshot] Không thể lưu trạng thái:', error)
+      return false
+    })
+    return snapshotWriteQueueRef.current
+  }
+
+  // Flush a user-requested music change immediately instead of waiting for the general 300 ms debounce.
+  const flushMatchSnapshot = (snapshot) => {
+    if (snapshotDebounceRef.current) {
+      window.clearTimeout(snapshotDebounceRef.current)
+      snapshotDebounceRef.current = null
+    }
+    return enqueueSnapshotWrite(snapshot)
+  }
+
   const playAudio = (key, loop = false) => {
     // Contestant audio stays muted until a user gesture unlocks playback in this tab.
     if (!isMc && !audioOutputEnabledRef.current) return
@@ -115,6 +168,18 @@ export default function Board({ role, candidateId, onLogout }) {
     const playback = audio.play()
     if (playback && typeof playback.catch === 'function') {
       playback.catch((error) => console.warn('[Olympia] Không thể phát âm thanh:', error))
+    }
+  }
+
+  // Resume persistent tracks without resetting their playback position after a reload or autoplay block.
+  const resumeAudio = (key, loop = false) => {
+    const audio = musicAudioRefs.current[key]
+    if (!audio) return
+    audio.loop = loop
+    if (!audio.paused) return
+    const playback = audio.play()
+    if (playback && typeof playback.catch === 'function') {
+      playback.catch((error) => console.warn('[Olympia] Trình duyệt chưa cho phép tự phát âm thanh:', error))
     }
   }
 
@@ -427,44 +492,12 @@ export default function Board({ role, candidateId, onLogout }) {
 
   useEffect(() => {
     if (!isMc || !snapshotReady) return undefined
-    const snapshot = {
-      version: 1,
-      candidates: candidates.map(({ id, score }) => ({ id, score })),
-      answeringId,
-      isAnswerVisible,
-      isScoreBarVisible,
-      isRoundTwoQuestionVisible,
-      isAnswerRevealVisible,
-      questionIndex,
-      roundThreeQuestionIndex,
-      gameRound,
-      showWinner,
-      countdownToken,
-      answerWindowUntil,
-      buzzedCandidateIds,
-      isBellEnabled,
-      revealedCells,
-      clueStates,
-      isRoundOneMusicOn,
-      isRoundOneVideoOn,
-    }
+    const snapshot = buildMatchSnapshot()
 
-    // Debounce meaningful MC state changes; timers are stored as absolute deadlines, not per-second ticks.
+    // Debounce ordinary MC state changes; music toggles use an immediate flush to survive a fast reload.
     snapshotDebounceRef.current = window.setTimeout(() => {
       snapshotDebounceRef.current = null
-      snapshotWriteQueueRef.current = snapshotWriteQueueRef.current.then(async () => {
-        const nextRevision = snapshotRevisionRef.current + 1
-        const { data, error } = await supabase.rpc('save_olympia_snapshot', {
-          p_room_code: roomCode,
-          p_state: snapshot,
-          p_revision: nextRevision,
-        })
-        if (error) {
-          console.error('[Olympia Snapshot] Không thể lưu trạng thái:', error)
-          return
-        }
-        snapshotRevisionRef.current = Math.max(snapshotRevisionRef.current, Number(data) || nextRevision)
-      }).catch((error) => console.error('[Olympia Snapshot] Queue error:', error))
+      enqueueSnapshotWrite(snapshot)
     }, 300)
 
     return () => {
@@ -477,6 +510,13 @@ export default function Board({ role, candidateId, onLogout }) {
     countdownToken, answerWindowUntil, buzzedCandidateIds, isBellEnabled,
     revealedCells, clueStates, isRoundOneMusicOn, isRoundOneVideoOn,
   ])
+
+  useEffect(() => {
+    // Once the durable snapshot is restored, attempt to resume only the persistent round-one track for the MC.
+    // A rejected autoplay request leaves the saved music intent enabled; the MC can unlock playback with the speaker button.
+    if (!isMc || !snapshotReady || gameRound !== 1 || !isRoundOneMusicOn) return
+    resumeAudio('roundOneMusic', true)
+  }, [isMc, snapshotReady, gameRound, isRoundOneMusicOn])
 
   useEffect(() => {
     if (!answerWindowUntil) return undefined
@@ -726,6 +766,8 @@ export default function Board({ role, candidateId, onLogout }) {
     setIsRoundOneMusicOn(enabled)
     if (enabled) playAudio('roundOneMusic', true)
     else stopAudio('roundOneMusic')
+    // Persist the explicit music intent immediately so an F5 right after this click cannot lose the new state.
+    flushMatchSnapshot(buildMatchSnapshot({ isRoundOneMusicOn: enabled }))
     broadcast('round_one_music_changed', { enabled })
   }
 
@@ -812,7 +854,8 @@ export default function Board({ role, candidateId, onLogout }) {
             audioOutputEnabledRef.current = enabled
             if (enabled) {
               // Resume persistent music after the browser's user-gesture audio unlock; do not replay old sound effects.
-              if (gameRound === 1 && isRoundOneMusicOn) playAudio('roundOneMusic', true)
+              // This click is the browser gesture fallback when autoplay was blocked after restoring the MC snapshot.
+              if (isMc && gameRound === 1 && isRoundOneMusicOn) resumeAudio('roundOneMusic', true)
               if (gameRound === 4 && showWinner) playAudio('award', true)
               // Start remote microphone streams directly inside the click gesture to satisfy autoplay policies.
               for (const element of audioElementsRef.current.values()) element.play().catch(() => {})
