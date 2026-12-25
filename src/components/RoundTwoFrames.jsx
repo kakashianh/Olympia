@@ -48,7 +48,6 @@ export default function RoundTwoFrames({ candidates, buzzedCandidateIds = [], qu
             } : undefined}
             aria-label={isMc ? 'Chuyển sang câu hỏi Tăng tốc tiếp theo' : 'Câu hỏi Tăng tốc'}
           >
-            <p>{questionData.text}</p>
             {questionData.type === 'image' && (
               <img className="round-three-media" src={questionData.mediaUrl} alt="Hình ảnh câu hỏi" />
             )}
