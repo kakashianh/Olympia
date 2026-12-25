@@ -6,16 +6,17 @@ import { supabase } from './lib/supabase.js'
 
 const ROOM_CODE = new URLSearchParams(window.location.search).get('room') || 'olympia-live'
 
-async function resolveRole(user) {
+async function resolveRole(user, roomCode) {
   if (!user) return null
 
   if (user.is_anonymous) {
     // Resolve the seat from the protected membership row, not editable user metadata.
     const { data, error } = await supabase
       .from('match_members')
-      .select('candidate_no')
+      .select('candidate_no, matches!inner(room_code)')
       .eq('user_id', user.id)
       .eq('role', 'contestant')
+      .eq('matches.room_code', roomCode)
       .limit(1)
       .maybeSingle()
     if (error || !data) return null
@@ -24,7 +25,8 @@ async function resolveRole(user) {
 
   const { data, error } = await supabase
     .from('organization_members')
-    .select('role')
+    .select('role, organizations!inner(slug)')
+    .eq('organizations.slug', 'olympia-live')
     .in('role', ['owner', 'admin', 'organizer', 'mc'])
     .limit(1)
     .maybeSingle()
@@ -39,7 +41,7 @@ export default function App() {
   useEffect(() => {
     let active = true
     const applyUser = async (user) => {
-      const next = await resolveRole(user)
+      const next = await resolveRole(user, ROOM_CODE)
       if (active) {
         setSession(next)
         setCheckingSession(false)
