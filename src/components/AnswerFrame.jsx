@@ -14,7 +14,7 @@ const ROUND_THREE_MOCK = [
     { id: 4, answer: 'Nam cực quang', time: 15.27 },
   ],
   [
-    { id: 1, answer: 'Trái Đất', time: 6.85 },
+    { id: 1, answer: '', time: 0.0 },
     { id: 2, answer: 'Sao Hỏa', time: 9.74 },
     { id: 3, answer: 'Trái Đất xanh', time: 11.22 },
     { id: 4, answer: 'Mặt Trăng', time: 14.06 },
