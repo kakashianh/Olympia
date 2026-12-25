@@ -46,7 +46,6 @@ export default function AnswerFrame({ visible, candidates, answers, loading = fa
         name: candidate.name,
         answer: submitted ? submitted.answer_text : (sample?.answer || ''),
         time: sample?.time ?? 99,
-        time: sample?.time ?? 99,
       }
     }).sort((a, b) => a.time - b.time)
   } else if (Array.isArray(candidates)) {
@@ -70,7 +69,7 @@ export default function AnswerFrame({ visible, candidates, answers, loading = fa
           <div className="answer-row" key={row.id}>
             <strong className="answer-name">{row.name}</strong>
             <strong className="answer-value">{row.answer || ' '}</strong>
-            <strong className="answer-time">{row.time ?? 0}</strong>
+            <strong className="answer-time">{round === 3 ? row.time : ''}</strong>
           </div>
         ))}
       </div>
